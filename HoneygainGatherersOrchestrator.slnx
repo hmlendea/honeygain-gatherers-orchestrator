@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj" />
+  <Project Path="HoneygainGatherersOrchestrator.ArchitectureTests/HoneygainGatherersOrchestrator.ArchitectureTests.csproj" />
+  <Project Path="HoneygainGatherersOrchestrator.IntegrationTests/HoneygainGatherersOrchestrator.IntegrationTests.csproj" />
+  <Project Path="HoneygainGatherersOrchestrator.UnitTests/HoneygainGatherersOrchestrator.UnitTests.csproj" />
+</Solution>

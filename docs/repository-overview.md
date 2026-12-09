@@ -1,0 +1,34 @@
+# Repository overview
+
+## Purpose
+
+Serve safe, authenticated lookup of the HoneyGain account linked to a named device, and allow operators to manage accounts and device links.
+
+## What this repository does
+
+- Create and store HoneyGain accounts (GUID, e-mail, password) via `POST /Accounts`
+- Retrieve the account linked to a device name via `GET /Devices/{deviceName}` (user API key)
+- Create or change the account linked to a device via `PUT /Devices/{deviceName}/account` (upsert)
+- Persist accounts and device links in local JSON files with NuciDAL
+
+## Design constraints
+
+- Only three endpoints exist; creation of devices happens exclusively through the `PUT` link operation.
+- A device references exactly one account (`DeviceDataObject.AccountId`).
+- Naming is by device name (case-insensitive lookup), while the persisted `Id` is a server-generated GUID.
+- API keys are shared secrets managed by configuration; no per-user identities, sessions, or authorization policies beyond those keys.
+
+## Entry points
+
+| Location | Role |
+|----------|------|
+| `HoneygainGatherersOrchestrator/Program.cs` | ASP.NET Core host bootstrap |
+| `HoneygainGatherersOrchestrator/Startup.cs` | Service registration, middleware pipeline, store initialisation |
+| `HoneygainGatherersOrchestrator/ServiceCollectionExtensions.cs` | Configuration binding, DI registration |
+
+## Key processes
+
+1. Startup binds configuration, validates required settings, registers services, creates missing JSON stores.
+2. Requests pass Nuci API middleware: exception handling, scanner protection, logging, header validation, replay protection.
+3. Controllers delegate to services after Nuci API key authorisation.
+4. Services enforce uniqueness/link rules, log operations, and persist through `IFileRepository<Guid, TDataObject>`.

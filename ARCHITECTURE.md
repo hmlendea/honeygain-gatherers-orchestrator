@@ -1,0 +1,381 @@
+# Honeygain Gatherers Orchestrator Architecture
+
+This document describes the current architecture of Honeygain Gatherers Orchestrator, an authenticated ASP.NET Core REST API that stores HoneyGain accounts and links device names to them. It covers the deployed service, its components, persistence, interfaces, and operational constraints.
+
+## 📑 Table of Contents
+
+- [Purpose](#purpose)
+- [System Context](#system-context)
+- [Architectural Style](#architectural-style)
+- [Runtime Process](#runtime-process)
+- [Components](#components)
+- [Architectural Areas](#architectural-areas)
+  - [API](#api)
+  - [Service](#service)
+  - [DataAccess](#dataaccess)
+  - [Settings](#settings)
+  - [Logging](#logging)
+- [Data Architecture](#data-architecture)
+- [Interfaces and Integrations](#interfaces-and-integrations)
+- [Key Processes](#key-processes)
+  - [Create an Account](#create-an-account)
+  - [Read Accounts by Device Name](#read-accounts-by-device-name)
+  - [Change the Account Linked to a Device](#change-the-account-linked-to-a-device)
+- [Cross-Cutting Concerns](#cross-cutting-concerns)
+  - [Security and Privacy](#security-and-privacy)
+  - [Error Handling](#error-handling)
+  - [Observability](#observability)
+  - [Configuration](#configuration)
+- [Dependency Direction and Rules](#dependency-direction-and-rules)
+- [External Dependencies](#external-dependencies)
+- [Deployment and Operations](#deployment-and-operations)
+- [Compatibility Contracts](#compatibility-contracts)
+- [Testing and Verification](#testing-and-verification)
+- [Design Constraints](#design-constraints)
+- [Source Map](#source-map)
+- [Related Documentation](#related-documentation)
+
+## 🎯 Purpose
+
+Honeygain Gatherers Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, and reassigning a device to a different account. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
+
+## 🌐 System Context
+
+The service sits between provisioning tools and gatherer clients, persisting all state in local JSON files.
+
+```mermaid
+flowchart LR
+    Administrator["Administrator or provisioning tool"]
+    Gatherer["Gatherer client"]
+    API["Honeygain Gatherers Orchestrator"]
+    AccountStore[("accounts.json")]
+    DeviceStore[("devices.json")]
+
+    Administrator -->|"POST /Accounts, PUT /Devices/{name}/account"| API
+    Gatherer -->|"GET /Devices/{name}"| API
+    API -->|"read/write accounts"| AccountStore
+    API -->|"read/write device links"| DeviceStore
+```
+
+The principal external boundaries are:
+- **Administrator or provisioning tool:** Sends account creation and device link change requests authorised with the administrator API key.
+- **Gatherer client:** Sends account retrieval requests authorised with the user API key.
+- **Account store:** JSON file holding account records, owned by the API.
+- **Device store:** JSON file holding device link records, owned by the API.
+
+## 🏗️ Architectural Style
+
+The service is a layered HTTP service. Controllers translate HTTP requests into service calls, services enforce domain rules and orchestrate repositories, and NuciDAL repositories persist data objects as JSON. Mapping extensions translate between data objects and domain models.
+
+```mermaid
+flowchart TD
+    Controllers["Api.Controllers"] --> Services["Service"]
+    Services --> Repositories["NuciDAL Repositories"]
+    Services --> Mapping["Service.Mapping"]
+    Services --> Models["Service.Models"]
+    Mapping --> DataObjects["DataAccess.DataObjects"]
+    Mapping --> Models
+    Controllers --> Requests["Api.Requests / Api.Responses"]
+```
+
+The principal architecture boundaries are:
+- **Api:** HTTP contract, authorisation, and request processing through the Nuci API controller base.
+- **Service:** Domain rules, orchestration, and logging.
+- **Service.Mapping:** Translation between data objects and domain models.
+- **DataAccess.DataObjects:** Persisted entities.
+- **Configuration:** Bound configuration sections.
+
+## 🔄 Runtime Process
+
+```mermaid
+flowchart TD
+    Start["Program.Main"] --> Host["Generic Host builds the web host"]
+    Host --> Startup["Startup.ConfigureServices binds settings and registers services"]
+    Startup --> Stores["Startup.Configure ensures the JSON stores exist"]
+    Stores --> Pipeline["Middleware pipeline is composed"]
+    Pipeline --> Requests["Requests are routed to controllers"]
+    Requests --> Services["Services use repositories"]
+    Services --> Persist["Repositories persist JSON files"]
+```
+
+The principal runtime sequence is:
+1. `Program.Main` creates and runs the host.
+2. `Startup.ConfigureServices` binds configuration sections and registers services and repositories.
+3. `Startup.Configure` creates the account and device stores when missing and composes the middleware pipeline.
+4. Requests are routed to controllers, which authorise and delegate to services.
+5. Services use NuciDAL repositories to read and write the JSON stores.
+
+## 🧩 Components
+
+| Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
+|-----------|----------------|------------------------|-----------------------|
+| `AccountsController` | Create accounts | `IAccountService`, `SecuritySettings` | Per request |
+| `DevicesController` | Read accounts by device name and change device links | `IDeviceService`, `SecuritySettings` | Per request |
+| `AccountService` | Enforce account uniqueness and persist accounts | `IFileRepository<Guid, AccountDataObject>`, `ILogger` | Singleton |
+| `DeviceService` | Resolve and persist device links | `IFileRepository<Guid, AccountDataObject>`, `IFileRepository<Guid, DeviceDataObject>`, `ILogger` | Singleton |
+| `AccountMappingExtensions` | Translate account records | None | Static |
+| `DeviceMappingExtensions` | Translate device records | None | Static |
+
+## 🗂️ Architectural Areas
+
+### API
+
+Paths:
+- `HoneygainGatherersOrchestrator/Api/Controllers`
+- `HoneygainGatherersOrchestrator/Api/Requests`
+- `HoneygainGatherersOrchestrator/Api/Responses`
+
+Responsibilities:
+- Expose the HTTP routes and translate requests and responses.
+- Authorise requests with the configured API keys.
+
+Boundary rules:
+- Controllers depend on service interfaces only, never on data objects or repositories.
+
+### Service
+
+Paths:
+- `HoneygainGatherersOrchestrator/Service`
+- `HoneygainGatherersOrchestrator/Service/Models`
+- `HoneygainGatherersOrchestrator/Service/Mapping`
+
+Responsibilities:
+- Enforce domain rules such as account uniqueness and device-existence handling.
+- Orchestrate repository reads and writes and log operations.
+
+Boundary rules:
+- Services do not depend on ASP.NET Core.
+- Domain models do not depend on data objects or the API layer.
+
+### DataAccess
+
+Paths:
+- `HoneygainGatherersOrchestrator/DataAccess/DataObjects`
+
+Responsibilities:
+- Represent persisted entities with a GUID identifier.
+
+Boundary rules:
+- Data objects do not depend on the API or service layers.
+
+### Settings
+
+Paths:
+- `HoneygainGatherersOrchestrator/Configuration`
+
+Responsibilities:
+- Hold the bound security and data store settings.
+
+Boundary rules:
+- Settings classes are plain data holders with no behaviour.
+
+### Logging
+
+Paths:
+- `HoneygainGatherersOrchestrator/Logging`
+
+Responsibilities:
+- Define the operations and structured log keys used by the services.
+
+Boundary rules:
+- Logging types depend only on NuciLog contracts.
+
+## 💾 Data Architecture
+
+```mermaid
+flowchart LR
+    Request["Request DTO"] --> Service["Service model"]
+    Service --> DataObject["Data object"]
+    DataObject --> Json["JSON store"]
+    Json --> DataObject2["Data object"]
+    DataObject2 --> Service2["Service model"]
+    Service2 --> Response["Response DTO"]
+```
+
+| Data or Store | Owner | Representation and Storage | Lifecycle or Consistency |
+|---------------|-------|----------------------------|--------------------------|
+| `AccountDataObject` | `AccountService` | GUID identifier, e-mail, password; JSON file | Created through the API; updated in place by NuciDAL on save |
+| `DeviceDataObject` | `DeviceService` | GUID identifier, name, account identifier; JSON file | Created or updated through the API; a device references exactly one account |
+
+## 🔌 Interfaces and Integrations
+
+| Interface or Integration | Direction | Contract | Owner | Failure Semantics |
+|--------------------------|-----------|----------|-------|-------------------|
+| `POST /Accounts` | Inbound | JSON request and response | `AccountsController` | Missing account, duplicates, or invalid input return an error response |
+| `GET /Devices/{deviceName}` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
+| `PUT /Devices/{deviceName}/account` | Inbound | JSON request and response | `DevicesController` | Unknown account returns a not-found response |
+| NuciDAL JSON repository | Outbound | Local JSON files | `AccountService`, `DeviceService` | Repository exceptions propagate to the exception-handling middleware |
+
+## 🔀 Key Processes
+
+### Create an Account
+
+```mermaid
+sequenceDiagram
+    participant Admin as Administrator
+    participant Controller as AccountsController
+    participant Service as AccountService
+    participant Repository as Account repository
+    Admin->>Controller: POST /Accounts
+    Controller->>Controller: Authorise with administrator API key
+    Controller->>Service: AddAccount(request)
+    Service->>Repository: ContainsId(accountId)
+    Repository-->>Service: Result
+    Service->>Repository: Add and SaveChanges
+    Service-->>Controller: Completion
+    Controller-->>Admin: Success response
+```
+
+The service rejects an account identifier that already exists and persists the new account otherwise.
+
+### Read Accounts by Device Name
+
+```mermaid
+sequenceDiagram
+    participant Gatherer as Gatherer client
+    participant Controller as DevicesController
+    participant Service as DeviceService
+    participant DeviceRepo as Device repository
+    participant AccountRepo as Account repository
+    Gatherer->>Controller: GET /Devices/{deviceName}
+    Controller->>Controller: Authorise with user API key
+    Controller->>Service: GetAccountByDevice(deviceName)
+    Service->>DeviceRepo: Find by name
+    DeviceRepo-->>Service: Device or none
+    Service->>AccountRepo: Get(accountId)
+    AccountRepo-->>Service: Account
+    Service-->>Controller: Response
+    Controller-->>Gatherer: Success response
+```
+
+The lookup is case-insensitive by device name and returns a not-found response when no device matches.
+
+### Change the Account Linked to a Device
+
+```mermaid
+sequenceDiagram
+    participant Admin as Administrator
+    participant Controller as DevicesController
+    participant Service as DeviceService
+    participant AccountRepo as Account repository
+    participant DeviceRepo as Device repository
+    Admin->>Controller: PUT /Devices/{deviceName}/account
+    Controller->>Controller: Authorise with administrator API key
+    Controller->>Service: ChangeDeviceAccount(deviceName, request)
+    Service->>AccountRepo: TryGet(accountId)
+    AccountRepo-->>Service: Account or none
+    alt Account missing
+        Service-->>Controller: KeyNotFoundException
+    else Account exists
+        Service->>DeviceRepo: Add or Update
+        Service->>DeviceRepo: SaveChanges
+        Service-->>Controller: Completion
+    end
+    Controller-->>Admin: Response
+```
+
+The link change creates the device when it does not exist and updates its account otherwise, so a device is never linked to more than one account.
+
+## 🧵 Cross-Cutting Concerns
+
+### Security and Privacy
+
+Requests are authenticated with API keys supplied through the `Authorization` header, and the Nuci API middleware enforces the mandatory security headers, replay protection, and scanner protection. Account passwords and API keys are never written to logs; only identifiers, device names, and e-mail addresses are logged as structured keys.
+
+### Error Handling
+
+Domain violations such as duplicate accounts and missing devices or accounts throw `ArgumentException` or `KeyNotFoundException`. The Nuci API exception-handling middleware translates these into bad-request and not-found responses, and translates authentication failures into unauthorised responses.
+
+### Observability
+
+Services emit structured logs through NuciLog with an operation and key-value pairs. The request logging middleware records request metadata. Logs are written to the configured file when file output is enabled.
+
+### Configuration
+
+| Configuration Area | Source | Responsibility | Supersede or Secret Policy |
+|--------------------|--------|----------------|---------------------------|
+| `securitySettings` | JSON, environment, or secret store | API key authentication | Secret values supplied at run time; placeholders in tracked files |
+| `dataStoreSettings` | JSON or environment | JSON store paths | Overridden by environment configuration |
+| `nuciLoggerSettings` | JSON or environment | Logging output | File output toggled by configuration |
+
+## 🧭 Dependency Direction and Rules
+
+Dependencies point inward from the API toward the service layer and, from there, toward repositories and data objects.
+
+```mermaid
+flowchart LR
+    Controllers --> Services
+    Services --> Repositories
+    Services --> Mapping
+    Mapping --> DataObjects
+    Mapping --> Models
+```
+
+The principal dependency rules are:
+- Controllers depend on service interfaces only, never on repositories or data objects.
+- Data objects do not depend on the API or service layers.
+- Domain models do not depend on data objects or the API layer.
+- Mapping extensions do not depend on the API layer.
+
+## 📦 External Dependencies
+
+| Dependency | Responsibility | Integration Boundary | Architectural Consequence |
+|------------|----------------|----------------------|---------------------------|
+| `NuciAPI` | Request and response contracts | API request and response types | Shared contract shape across Nuci APIs |
+| `NuciAPI.Controllers` | API key authorisation and controller base | Controllers | Standardised request processing and authorisation |
+| `NuciAPI.Middleware.*` | Exception handling, logging, and security | Middleware pipeline | Centralised cross-cutting behaviour |
+| `NuciDAL` | JSON-file repositories | Repository interfaces | Local persistence without an external database |
+| `NuciLog` | Structured logging | Service logger | Consistent structured log output |
+
+## 🚀 Deployment and Operations
+
+The service is deployed as a self-hosted ASP.NET Core process that persists state in local JSON files.
+
+| Concern | Current Design | Architectural Consequence |
+|---------|----------------|---------------------------|
+| Process topology | Single ASP.NET Core process | One process owns the JSON stores |
+| Persistent state | Account and device JSON files | Backups and restores operate on these files |
+| Scaling | Single instance assumed | Multiple instances sharing the same files are not coordinated |
+| Startup and shutdown | Generic Host lifecycle | Stores are created when missing during startup |
+| Operator-visible outputs | Log file and console output | Operators inspect logs for diagnostics |
+
+## 🛡️ Compatibility Contracts
+
+| Contract | Owner | Invariant | Verification | Change Policy |
+|----------|-------|-----------|--------------|---------------|
+| Account and device JSON names | API and data objects | Field names used in requests and responses | Integration tests and serialisation conventions | Change requires coordinated client updates |
+| API routes | `AccountsController`, `DevicesController` | Method and path combinations | Integration tests | Change requires a documented migration |
+| API key authentication | Controllers | API keys are supplied through `Authorization` | Integration tests | Change requires coordinated client updates |
+
+## ✅ Testing and Verification
+
+Verified by three test projects: unit tests for the services, integration tests for the HTTP API, and architecture tests for source, semantic, project, and solution conventions.
+
+Execute the principal automated verification with:
+
+```bash
+dotnet test
+```
+
+## ⚠️ Design Constraints
+
+- **Single account per device:** A device references exactly one account, enforced by the `AccountId` property and the link-change process.
+- **Local JSON persistence:** State is persisted in local files with no external database, so concurrency and scaling are limited to a single instance.
+- **Account confidentiality:** Accounts are stored in plain form in local files, so file access must be restricted.
+- **API key authentication only:** Requests are authenticated with shared API keys rather than per-user identities.
+
+## 🗺️ Source Map
+
+| Area | Path |
+|------|------|
+| API | `HoneygainGatherersOrchestrator/Api` |
+| Service | `HoneygainGatherersOrchestrator/Service` |
+| DataAccess | `HoneygainGatherersOrchestrator/DataAccess` |
+| Configuration | `HoneygainGatherersOrchestrator/Configuration` |
+| Logging | `HoneygainGatherersOrchestrator/Logging` |
+
+## 📚 Related Documentation
+
+- [README.md](./README.md) describes usage, configuration, and installation.
+- [SECURITY.md](./SECURITY.md) describes vulnerability reporting and supported versions.
+- [PRIVACY.md](./PRIVACY.md) describes data handling.

@@ -1,0 +1,29 @@
+using NuciLog.Core;
+
+namespace HoneygainGatherersOrchestrator.Logging
+{
+    /// <summary>
+    /// Logging operations used by the HoneyGain gatherers orchestrator services.
+    /// </summary>
+    public sealed class MyOperation : Operation
+    {
+        private MyOperation(string name) : base(name)
+        {
+        }
+
+        /// <summary>
+        /// Operation for adding an account.
+        /// </summary>
+        public static Operation AddAccount => new MyOperation(nameof(AddAccount));
+
+        /// <summary>
+        /// Operation for getting accounts by device name.
+        /// </summary>
+        public static Operation GetAccountByDevice => new MyOperation(nameof(GetAccountByDevice));
+
+        /// <summary>
+        /// Operation for changing the account linked to a device.
+        /// </summary>
+        public static Operation ChangeDeviceAccount => new MyOperation(nameof(ChangeDeviceAccount));
+    }
+}
