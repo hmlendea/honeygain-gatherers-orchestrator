@@ -1,0 +1,44 @@
+# Application services
+
+## AccountService
+
+File: `HoneygainGatherersOrchestrator/Service/AccountService.cs`
+
+Interface: `IAccountService` (same file namespace, colocated).
+
+| Method | Input | Output | Behaviour |
+|--------|-------|--------|-----------|
+| `AddAccount` | `AddAccountRequest` | `void` | Rejects duplicate `AccountId` with `ArgumentException`; persists new account via `JsonRepository`; logs `MyOperation.AddAccount` start/success/failure. |
+
+### Failure paths
+
+| Cause | Exception | HTTP status |
+|-------|-----------|-------------|
+| Duplicate `AccountId` | `ArgumentException` | `400 BadRequest` |
+| Missing/invalid JSON body | `NuciAPI` model binding | `400 BadRequest` |
+| Invalid/missing API key | `AuthenticationException` | `401 Unauthorized` |
+
+## DeviceService
+
+File: `HoneygainGatherersOrchestrator/Service/DeviceService.cs`
+
+Interface: `IDeviceService`.
+
+| Method | Input | Output | Behaviour |
+|--------|-------|--------|-----------|
+| `GetAccountByDevice` | `string name` | `GetAccountByDeviceResponse` | Case-insensitive device lookup; gets the linked account. |
+| `CreateDevice` | `CreateDeviceRequest` | `void` | Creates a device with a server-generated identifier; rejects duplicate names; validates account existence. |
+| `ChangeDeviceAccount` | `string name`, `ChangeDeviceAccountRequest` | `void` | Relinks an existing device; validates device and account existence. |
+
+### Failure paths
+
+| Cause | Exception | HTTP status |
+|-------|-----------|-------------|
+| Duplicate device name | `ArgumentException` | `400 BadRequest` |
+| Unknown device | `KeyNotFoundException` | `404 NotFound` |
+| Unknown account | `KeyNotFoundException` | `404 NotFound` |
+
+## Shared helpers
+
+- Mapping extensions (`AccountMappingExtensions`, `DeviceMappingExtensions`) convert between data objects (`DataAccess.DataObjects`) and domain models (`Service.Models`) — internal, static methods.
+- Logging keys (`MyLogInfoKey.AccountId`, `Email`, `DeviceId`, `DeviceName`, `Count`) and operations (`MyOperation.AddAccount`, `GetAccountByDevice`, `ChangeDeviceAccount`) are emitted by each service call.

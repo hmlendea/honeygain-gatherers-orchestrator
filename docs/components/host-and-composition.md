@@ -1,0 +1,58 @@
+# Components
+
+## Host and composition
+
+| Symbol | File | Role |
+|--------|------|------|
+| `Program` | `HoneygainGatherersOrchestrator/Program.cs` | Builds the ASP.NET Core host |
+| `Startup` | `HoneygainGatherersOrchestrator/Startup.cs` | Registers services, configures middleware, creates stores |
+| `ServiceCollectionExtensions` | `HoneygainGatherersOrchestrator/ServiceCollectionExtensions.cs` | DI wiring and configuration binding |
+
+### Composition details (`ServiceCollectionExtensions.AddCustomServices`)
+
+| Component | Lifetime | Abstraction | Implementation |
+|-----------|----------|-------------|----------------|
+| `TimeProvider` | Singleton | `TimeProvider` | `TimeProvider.System` |
+| Logger | Singleton | `NuciLog.Core.ILogger` | `NuciLog.NuciLogger` |
+| Account repository | Singleton | `IFileRepository<Guid, AccountDataObject>` | `NuciDAL.JsonRepository<Guid, AccountDataObject>` |
+| Device repository | Singleton | `IFileRepository<Guid, DeviceDataObject>` | `NuciDAL.JsonRepository<Guid, DeviceDataObject>` |
+| Account service | Singleton | `IDeviceService`/`IAccountService`… </br>… | `AccountService` |
+| Device service | Singleton | `IAccountService` | `DeviceService` |
+
+No dependency-injection container beyond `Microsoft.Extensions.DependencyInjection` is used.
+
+## Presentation
+
+API controllers (`HoneygainGatherersOrchestrator.Api.Controllers`) depend on service interfaces only:
+
+| Controller | Route | Methods | Auth key |
+|------------|-------|---------|----------|
+| `AccountsController` | `/Accounts` | `POST` | Administrator |
+| `DevicesController` | `/Devices` | `POST`, `GET {name}`, `PUT {name}/account` | Administrator / User / Administrator |
+
+Each controller action uses `NuciApiController.ProcessRequest(request, func, authorisation)`, which validates the request, authorises the API key, extracts the HMAC token header, runs the action, and returns `Ok`.
+
+## Application services
+
+| Service | File | Key behaviour |
+|---------|------|---------------|
+| `AccountService` | `HoneygainGatherersOrchestrator/Service/AccountService.cs` | Adds an account with a server-generated identifier (`Guid.NewGuid()`); clients never supply the account identifier. |
+| `DeviceService` | `HoneygainGatherersOrchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates devices (`CreateDevice`, rejects duplicates with `ArgumentException`); changes links of existing devices; rejects missing accounts and devices with `KeyNotFoundException`. |
+
+### Link semantics
+
+`DeviceService.CreateDevice` adds a new `DeviceDataObject` with a server-generated `Guid` and rejects duplicate names. `DeviceService.ChangeDeviceAccount` updates the `AccountId` of an existing device in place and rejects unknown devices. Because the repository key is `DeviceDataObject.Id`, renaming would change data rather than relink — only `PUT /Devices/{name}/account` relinks.
+
+## Integration models
+
+| Symbol | File | Shape |
+|--------|------|-------|
+| `AccountDataObject` | `DataAccess/DataObjects/AccountDataObject.cs` | `Guid Id`, `string Email`, `string Password` |
+| `DeviceDataObject` | `DataAccess/DataObjects/DeviceDataObject.cs` | `Guid Id`, `string Name`, `Guid AccountId` |
+| `Account` (domain) | `Service/Models/Account.cs` | `Guid Id`, `string Email`, `string Password` |
+| `Device` (domain) | `Service/Models/Device.cs` | `Guid Id`, `string Name`, `Guid AccountId` |
+| `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` |
+| `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email` |
+| `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` |
+| `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` |
+| `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password` |
