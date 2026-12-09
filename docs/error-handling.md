@@ -21,6 +21,8 @@ Mapping is performed by `NuciAPI.Middleware.ExceptionHandling.ExceptionHandlingM
 
 | Source | Exception | Meaning |
 |--------|-----------|---------|
+| `DeviceService.CreateDevice` | `ArgumentException` | Device name already exists. |
+| `DeviceService.CreateDevice` | `KeyNotFoundException` | Target account not found. |
 | `DeviceService.GetAccountByDevice` | `KeyNotFoundException` | Device name not found. |
 | `DeviceService.ChangeDeviceAccount` | `KeyNotFoundException` | Target account not found. |
 

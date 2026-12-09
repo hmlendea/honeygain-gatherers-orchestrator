@@ -26,7 +26,7 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
 
         private static readonly Guid OtherAccountIdentifier = Guid.Parse("b58f0e2d-8c1c-4f7d-9a4e-2e6f3c5d1a7b");
 
-        private static readonly string DeviceName = "gatherer-alpha";
+        private static readonly string Name = "gatherer-alpha";
 
         private static readonly string AccountEmail = "ilarion.pintilie@nucilandia.ro";
 
@@ -58,11 +58,11 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
                 .Setup(repository => repository.Get(AccountIdentifier))
                 .Returns(BuildAccountDataObject(AccountIdentifier));
 
-            GetAccountByDeviceResponse response = deviceService.GetAccountByDevice(DeviceName);
+            GetAccountByDeviceResponse response = deviceService.GetAccountByDevice(Name);
 
             Assert.That(
-                response.DeviceName,
-                Is.EqualTo(DeviceName));
+                response.Name,
+                Is.EqualTo(Name));
             Assert.That(
                 response.AccountId,
                 Is.EqualTo(AccountIdentifier));
@@ -79,7 +79,62 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         {
             SetupDevices();
 
-            Assert.Throws<KeyNotFoundException>(() => deviceService.GetAccountByDevice(DeviceName));
+            Assert.Throws<KeyNotFoundException>(() => deviceService.GetAccountByDevice(Name));
+        }
+
+        [Test]
+        public void GivenANewDevice_WhenCreatingIt_ThenTheDeviceIsStoredWithAServerGeneratedIdentifier()
+        {
+            SetupDevices();
+            SetupAccounts(BuildAccountDataObject(AccountIdentifier));
+
+            deviceService.CreateDevice(BuildCreateDeviceRequest(Name, AccountEmail));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                    device.Id != Guid.Empty &&
+                    device.Name == Name &&
+                    device.AccountId == AccountIdentifier)),
+                Times.Once);
+            deviceRepositoryMock.Verify(
+                repository => repository.SaveChanges(),
+                Times.Once);
+        }
+
+        [Test]
+        public void GivenAnExistingDevice_WhenCreatingIt_ThenAnArgumentExceptionIsThrown()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier));
+            SetupAccounts(BuildAccountDataObject(AccountIdentifier));
+
+            CreateDeviceRequest request = BuildCreateDeviceRequest(Name, AccountEmail);
+
+            Assert.Throws<ArgumentException>(() => deviceService.CreateDevice(request));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Add(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+            deviceRepositoryMock.Verify(
+                repository => repository.SaveChanges(),
+                Times.Never);
+        }
+
+        [Test]
+        public void GivenAMissingAccount_WhenCreatingADevice_ThenAKeyNotFoundExceptionIsThrown()
+        {
+            SetupDevices();
+            SetupAccounts();
+
+            CreateDeviceRequest request = BuildCreateDeviceRequest(Name, AccountEmail);
+
+            Assert.Throws<KeyNotFoundException>(() => deviceService.CreateDevice(request));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Add(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+            deviceRepositoryMock.Verify(
+                repository => repository.SaveChanges(),
+                Times.Never);
         }
 
         [Test]
@@ -88,7 +143,7 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
             SetupDevices(BuildDeviceDataObject(AccountIdentifier));
             SetupAccounts(BuildAccountDataObject(AccountIdentifier), BuildAccountDataObject(OtherAccountIdentifier, OtherAccountEmail));
 
-            deviceService.ChangeDeviceAccount(DeviceName, BuildChangeDeviceAccountRequest(OtherAccountEmail));
+            deviceService.ChangeDeviceAccount(Name, BuildChangeDeviceAccountRequest(OtherAccountEmail));
 
             deviceRepositoryMock.Verify(
                 repository => repository.Update(It.Is<DeviceDataObject>(device =>
@@ -101,22 +156,24 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         }
 
         [Test]
-        public void GivenAMissingDevice_WhenChangingDeviceAccountByEmail_ThenANewLinkIsCreatedWithAServerGeneratedIdentifier()
+        public void GivenAMissingDevice_WhenChangingDeviceAccountByEmail_ThenAKeyNotFoundExceptionIsThrown()
         {
             SetupDevices();
             SetupAccounts(BuildAccountDataObject(AccountIdentifier));
 
-            deviceService.ChangeDeviceAccount(DeviceName, BuildChangeDeviceAccountRequest(AccountEmail));
+            ChangeDeviceAccountRequest request = BuildChangeDeviceAccountRequest(AccountEmail);
+
+            Assert.Throws<KeyNotFoundException>(() => deviceService.ChangeDeviceAccount(Name, request));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Add(It.Is<DeviceDataObject>(device =>
-                    device.Id != Guid.Empty &&
-                    device.Name == DeviceName &&
-                    device.AccountId == AccountIdentifier)),
-                Times.Once);
+                repository => repository.Add(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.IsAny<DeviceDataObject>()),
+                Times.Never);
             deviceRepositoryMock.Verify(
                 repository => repository.SaveChanges(),
-                Times.Once);
+                Times.Never);
         }
 
         [Test]
@@ -127,29 +184,11 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
 
             ChangeDeviceAccountRequest request = BuildChangeDeviceAccountRequest(OtherAccountEmail);
 
-            Assert.Throws<KeyNotFoundException>(() => deviceService.ChangeDeviceAccount(DeviceName, request));
+            Assert.Throws<KeyNotFoundException>(() => deviceService.ChangeDeviceAccount(Name, request));
 
             deviceRepositoryMock.Verify(
                 repository => repository.Update(It.IsAny<DeviceDataObject>()),
                 Times.Never);
-            deviceRepositoryMock.Verify(
-                repository => repository.Add(It.IsAny<DeviceDataObject>()),
-                Times.Never);
-            deviceRepositoryMock.Verify(
-                repository => repository.SaveChanges(),
-                Times.Never);
-        }
-
-        [Test]
-        public void GivenAMissingDeviceAndAccount_WhenChangingDeviceAccountByEmail_ThenNothingIsCreated()
-        {
-            SetupDevices();
-            SetupAccounts();
-
-            ChangeDeviceAccountRequest request = BuildChangeDeviceAccountRequest(AccountEmail);
-
-            Assert.Throws<KeyNotFoundException>(() => deviceService.ChangeDeviceAccount(DeviceName, request));
-
             deviceRepositoryMock.Verify(
                 repository => repository.Add(It.IsAny<DeviceDataObject>()),
                 Times.Never);
@@ -185,8 +224,16 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         private static DeviceDataObject BuildDeviceDataObject(Guid accountId) => new()
         {
             Id = DeviceIdentifier,
-            Name = DeviceName,
+            Name = Name,
             AccountId = accountId
+        };
+
+        private static CreateDeviceRequest BuildCreateDeviceRequest(
+            string name,
+            string email) => new()
+        {
+            Name = name,
+            Email = email
         };
 
         private static ChangeDeviceAccountRequest BuildChangeDeviceAccountRequest(string email) => new()

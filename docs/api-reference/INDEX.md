@@ -5,8 +5,9 @@
 | Method | Path | Controller | Action | Auth |
 |--------|------|------------|--------|------|
 | POST | `/Accounts` | `AccountsController` | `Post` | Administrator API key |
-| GET | `/Devices/{deviceName}` | `DevicesController` | `Get` | User API key |
-| PUT | `/Devices/{deviceName}/account` | `DevicesController` | `PutAccount` | Administrator API key |
+| POST | `/Devices` | `DevicesController` | `Post` | Administrator API key |
+| GET | `/Devices/{name}` | `DevicesController` | `Get` | User API key |
+| PUT | `/Devices/{name}/account` | `DevicesController` | `PutAccount` | Administrator API key |
 
 ## Controller reference
 

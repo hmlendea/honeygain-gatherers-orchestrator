@@ -20,11 +20,11 @@ namespace HoneygainGatherersOrchestrator.Service
         IFileRepository<Guid, DeviceDataObject> deviceRepository,
         ILogger logger) : IDeviceService
     {
-        public GetAccountByDeviceResponse GetAccountByDevice(string deviceName)
+        public GetAccountByDeviceResponse GetAccountByDevice(string name)
         {
             IEnumerable<LogInfo> logInfos =
             [
-                new(MyLogInfoKey.DeviceName, deviceName)
+                new(MyLogInfoKey.DeviceName, name)
             ];
 
             logger.Info(
@@ -35,12 +35,12 @@ namespace HoneygainGatherersOrchestrator.Service
             try
             {
                 DeviceDataObject? deviceDataObject = deviceRepository
-                    .Find(device => device.Name.Equals(deviceName, StringComparison.OrdinalIgnoreCase))
+                    .Find(device => device.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                     .FirstOrDefault();
 
                 if (deviceDataObject is null)
                 {
-                    throw new KeyNotFoundException($"No device named '{deviceName}' exists.");
+                    throw new KeyNotFoundException($"No device named '{name}' exists.");
                 }
 
                 Device device = deviceDataObject.ToServiceModel();
@@ -57,7 +57,7 @@ namespace HoneygainGatherersOrchestrator.Service
                 return new GetAccountByDeviceResponse
                 {
                     DeviceId = device.Id,
-                    DeviceName = device.Name,
+                    Name = device.Name,
                     AccountId = account.Id,
                     Email = account.Email,
                     Password = account.Password
@@ -75,11 +75,72 @@ namespace HoneygainGatherersOrchestrator.Service
             }
         }
 
-        public void ChangeDeviceAccount(string deviceName, ChangeDeviceAccountRequest request)
+        public void CreateDevice(CreateDeviceRequest request)
         {
             IEnumerable<LogInfo> logInfos =
             [
-                new(MyLogInfoKey.DeviceName, deviceName),
+                new(MyLogInfoKey.DeviceName, request.Name),
+                new(MyLogInfoKey.Email, request.Email)
+            ];
+
+            logger.Info(
+                MyOperation.CreateDevice,
+                OperationStatus.Started,
+                logInfos);
+
+            try
+            {
+                if (deviceRepository
+                    .Find(device => device.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase))
+                    .Any())
+                {
+                    throw new ArgumentException(
+                        $"A device named '{request.Name}' already exists.",
+                        nameof(request.Name));
+                }
+
+                AccountDataObject? accountDataObject = accountRepository
+                    .Find(account => account.Email.Equals(request.Email, StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault();
+
+                if (accountDataObject is null)
+                {
+                    throw new KeyNotFoundException(
+                        $"No account with e-mail '{request.Email}' exists.");
+                }
+
+                DeviceDataObject deviceDataObject = new()
+                {
+                    Id = Guid.NewGuid(),
+                    Name = request.Name,
+                    AccountId = accountDataObject.Id
+                };
+
+                deviceRepository.Add(deviceDataObject);
+                deviceRepository.SaveChanges();
+
+                logger.Info(
+                    MyOperation.CreateDevice,
+                    OperationStatus.Success,
+                    logInfos);
+            }
+            catch (Exception exception)
+            {
+                logger.Error(
+                    MyOperation.CreateDevice,
+                    OperationStatus.Failure,
+                    exception,
+                    logInfos);
+
+                throw;
+            }
+        }
+
+        public void ChangeDeviceAccount(string name, ChangeDeviceAccountRequest request)
+        {
+            IEnumerable<LogInfo> logInfos =
+            [
+                new(MyLogInfoKey.DeviceName, name),
                 new(MyLogInfoKey.Email, request.Email)
             ];
 
@@ -101,27 +162,18 @@ namespace HoneygainGatherersOrchestrator.Service
                 }
 
                 DeviceDataObject? deviceDataObject = deviceRepository
-                    .Find(device => device.Name.Equals(deviceName, StringComparison.OrdinalIgnoreCase))
+                    .Find(device => device.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                     .FirstOrDefault();
 
                 if (deviceDataObject is null)
                 {
-                    deviceDataObject = new DeviceDataObject
-                    {
-                        Id = Guid.NewGuid(),
-                        Name = deviceName,
-                        AccountId = accountDataObject.Id
-                    };
-
-                    deviceRepository.Add(deviceDataObject);
-                }
-                else
-                {
-                    deviceDataObject.AccountId = accountDataObject.Id;
-
-                    deviceRepository.Update(deviceDataObject);
+                    throw new KeyNotFoundException(
+                        $"No device named '{name}' exists.");
                 }
 
+                deviceDataObject.AccountId = accountDataObject.Id;
+
+                deviceRepository.Update(deviceDataObject);
                 deviceRepository.SaveChanges();
 
                 logger.Info(

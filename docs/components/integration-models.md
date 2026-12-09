@@ -30,9 +30,10 @@ Each extension method takes a single source parameter (`this …`) and returns t
 | Symbol | File | JSON keys | Notes |
 |--------|------|-----------|-------|
 | `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` | `email`/`password` required; the identifier is generated server-side |
+| `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email` | `name`/`email` required; the device identifier is generated server-side |
 | `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` | Identifies the target account by e-mail address |
-| `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `deviceName` | — |
-| `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `deviceName`, `accountId`, `email`, `password` | Returns linked account |
+| `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` | — |
+| `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password` | Returns linked account |
 
 All transport types inherit NuciAPI base classes (`NuciApiRequest` / `NuciApiSuccessResponse`) and provide HMAC token support (`SignHMAC`, `HasValidHMAC`).
 

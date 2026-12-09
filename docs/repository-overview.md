@@ -7,13 +7,14 @@ Serve safe, authenticated lookup of the HoneyGain account linked to a named devi
 ## What this repository does
 
 - Create and store HoneyGain accounts (GUID, e-mail, password) via `POST /Accounts`
-- Retrieve the account linked to a device name via `GET /Devices/{deviceName}` (user API key)
-- Create or change the account linked to a device via `PUT /Devices/{deviceName}/account` (upsert)
+- Retrieve the account linked to a device name via `GET /Devices/{name}` (user API key)
+- Create a device linked to an account via `POST /Devices`
+- Change the account linked to an existing device via `PUT /Devices/{name}/account`
 - Persist accounts and device links in local JSON files with NuciDAL
 
 ## Design constraints
 
-- Only three endpoints exist; creation of devices happens exclusively through the `PUT` link operation.
+- Devices are created through `POST /Devices`; `PUT /Devices/{name}/account` only relinks existing devices.
 - A device references exactly one account (`DeviceDataObject.AccountId`).
 - Naming is by device name (case-insensitive lookup), while the persisted `Id` is a server-generated GUID.
 - API keys are shared secrets managed by configuration; no per-user identities, sessions, or authorization policies beyond those keys.

@@ -76,10 +76,11 @@ Use the HTTP or HTTPS URL emitted by ASP.NET Core. All request and response bodi
 | Method | Route | Authorisation | Purpose |
 |--------|-------|---------------|---------|
 | `POST` | `/Accounts` | Administrator API key | Create an account |
-| `GET` | `/Devices/{deviceName}` | User API key | Retrieve the account linked to a device |
-| `PUT` | `/Devices/{deviceName}/account` | Administrator API key | Change the account linked to a device |
+| `POST` | `/Devices` | Administrator API key | Create a device |
+| `GET` | `/Devices/{name}` | User API key | Retrieve the account linked to a device |
+| `PUT` | `/Devices/{name}/account` | Administrator API key | Change the account linked to a device |
 
-The `PUT` route creates the device when it does not exist and updates its link otherwise.
+The `POST /Devices` route creates a device, while the `PUT` route updates the link of an existing device.
 
 ## 📦 Installation
 

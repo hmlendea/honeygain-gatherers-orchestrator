@@ -23,29 +23,38 @@ namespace HoneygainGatherersOrchestrator.Api.Controllers
         /// <summary>
         /// Gets the accounts linked to a device by device name.
         /// </summary>
-        /// <param name="deviceName">The device name.</param>
+        /// <param name="name">The device name.</param>
         /// <returns>The action result.</returns>
-        [HttpGet("{deviceName}")]
-        public ActionResult Get([FromRoute] string deviceName)
+        [HttpGet("{name}")]
+        public ActionResult Get([FromRoute] string name)
         {
             GetAccountByDeviceRequest request = new()
             {
-                DeviceName = deviceName
+                Name = name
             };
 
-            return ProcessRequest(request, () => service.GetAccountByDevice(deviceName), userAuthorisation);
+            return ProcessRequest(request, () => service.GetAccountByDevice(name), userAuthorisation);
         }
+
+        /// <summary>
+        /// Creates a device linked to an account.
+        /// </summary>
+        /// <param name="request">The request containing the device name and linked account e-mail address.</param>
+        /// <returns>The action result.</returns>
+        [HttpPost]
+        public ActionResult Post([FromBody] CreateDeviceRequest request)
+            => ProcessRequest(request, () => service.CreateDevice(request), adminAuthorisation);
 
         /// <summary>
         /// Changes the account linked to a device.
         /// </summary>
-        /// <param name="deviceName">The device name.</param>
-        /// <param name="request">The request containing the new account identifier.</param>
+        /// <param name="name">The device name.</param>
+        /// <param name="request">The request containing the new account e-mail address.</param>
         /// <returns>The action result.</returns>
-        [HttpPut("{deviceName}/account")]
+        [HttpPut("{name}/account")]
         public ActionResult PutAccount(
-            [FromRoute] string deviceName,
+            [FromRoute] string name,
             [FromBody] ChangeDeviceAccountRequest request)
-            => ProcessRequest(request, () => service.ChangeDeviceAccount(deviceName, request), adminAuthorisation);
+            => ProcessRequest(request, () => service.ChangeDeviceAccount(name, request), adminAuthorisation);
     }
 }

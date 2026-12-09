@@ -5,10 +5,11 @@ HoneygainGatherersOrchestrator/
 ├── Api/
 │   ├── Controllers/
 │   │   ├── AccountsController.cs     POST /Accounts
-│   │   └── DevicesController.cs      GET /Devices/{deviceName}, PUT /Devices/{deviceName}/account
+│   │   └── DevicesController.cs      POST /Devices, GET /Devices/{name}, PUT /Devices/{name}/account
 │   ├── Requests/
 │   │   ├── AddAccountRequest.cs
 │   │   ├── ChangeDeviceAccountRequest.cs
+│   │   ├── CreateDeviceRequest.cs
 │   │   └── GetAccountByDeviceRequest.cs
 │   └── Responses/
 │       └── GetAccountByDeviceResponse.cs

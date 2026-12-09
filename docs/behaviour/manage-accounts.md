@@ -2,24 +2,27 @@
 
 ## What operators can do
 
-- Create an account with a caller-chosen GUID (`POST /Accounts`).
-- Retrieve the account linked to a device by its name (`GET /Devices/{deviceName}`).
-- Create or change a device's account link (`PUT /Devices/{deviceName}/account`).
+- Create an account with a server-generated identifier (`POST /Accounts`).
+- Create a device linked to an account (`POST /Devices`).
+- Retrieve the account linked to a device by its name (`GET /Devices/{name}`).
+- Create a device (`POST /Devices`).
+- Change a device's account link (`PUT /Devices/{name}/account`).
 
 ## Rules
 
-- Account identifiers are unique; duplicates are rejected (400).
-- A device name is case-insensitively unique; relinking updates the existing device in place.
+- Account identifiers are server-generated; clients never supply them.
+- A device name is case-insensitively unique; `POST /Devices` rejects duplicates (400) and `PUT /Devices/{name}/account` relinks an existing device in place.
 - An account must exist before a device can link to it (404 otherwise).
-- Creation of a device happens only through the `PUT` link operation (upsert).
+- Device creation happens only through `POST /Devices`; `PUT` never creates a device.
 
 ## Auth matrix
 
 | Operation | Required key |
 |-----------|--------------|
 | `POST /Accounts` | Administrator |
-| `GET /Devices/{deviceName}` | User |
-| `PUT /Devices/{deviceName}/account` | Administrator |
+| `POST /Devices` | Administrator |
+| `GET /Devices/{name}` | User |
+| `PUT /Devices/{name}/account` | Administrator |
 
 ## Outcomes
 

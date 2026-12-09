@@ -25,5 +25,10 @@ namespace HoneygainGatherersOrchestrator.Logging
         /// Operation for changing the account linked to a device.
         /// </summary>
         public static Operation ChangeDeviceAccount => new MyOperation(nameof(ChangeDeviceAccount));
+
+        /// <summary>
+        /// Operation for creating a device.
+        /// </summary>
+        public static Operation CreateDevice => new MyOperation(nameof(CreateDevice));
     }
 }

@@ -1,12 +1,12 @@
 # Frequently asked questions
 
-## Why is there no endpoint to create a device?
+## How are devices created?
 
-Devices are created implicitly by `PUT /Devices/{deviceName}/account`. The API intentionally exposes only three endpoints.
+Devices are created explicitly with `POST /Devices`, which links the new device to an existing account identified by e-mail.
 
-## Why does `PUT /Devices/{deviceName}/account` create missing devices?
+## Does `PUT /Devices/{name}/account` create missing devices?
 
-Upsert keeps the permitted surface small while still letting operators register new devices by linking them.
+No. `PUT` only relinks an existing device and returns `404 NotFound` when the device does not exist. Use `POST /Devices` to create one.
 
 ## Can several devices share one account?
 
@@ -22,7 +22,7 @@ The Nuci API middleware requires `X-Client-ID`, `X-Request-ID` (uppercase GUID),
 
 ## Why is the password in the response?
 
-`GET /Devices/{deviceName}` returns the linked account's credentials so the gatherer can authenticate; treat responses as confidential.
+`GET /Devices/{name}` returns the linked account's credentials so the gatherer can authenticate; treat responses as confidential.
 
 ## Why is the route not `/api/accounts`?
 

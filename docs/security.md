@@ -8,8 +8,8 @@ Two shared API keys are recognised:
 
 | Key | Used by |
 |-----|---------|
-| `securitySettings:administratorApiKey` | `POST /Accounts`, `PUT /Devices/{deviceName}/account` |
-| `securitySettings:userApiKey` | `GET /Devices/{deviceName}` |
+| `securitySettings:administratorApiKey` | `POST /Accounts`, `POST /Devices`, `PUT /Devices/{name}/account` |
+| `securitySettings:userApiKey` | `GET /Devices/{name}` |
 
 Requests supply the key through the `Authorization` header; Nuci API accepts a bare key or `Bearer <key>`.
 
@@ -26,7 +26,7 @@ Keys are validated by `NuciApiAuthorisation.ApiKey`, which normalises the `Beare
 
 ## Data sensitivity
 
-- Passwords are stored in plain text in the account JSON file and returned by `GET /Devices/{deviceName}`; never log them.
+- Passwords are stored in plain text in the account JSON file and returned by `GET /Devices/{name}`; never log them.
 - API keys are configuration secrets, never hardcode them in source or tracked files.
 - Protect the `Data/` directory and log files with filesystem permissions.
 

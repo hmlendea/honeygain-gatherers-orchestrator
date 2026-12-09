@@ -28,7 +28,7 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
 
         private static string OtherAccountPassword => "Silver56";
 
-        private static string DeviceName => "gatherer-alpha";
+        private static string Name => "gatherer-alpha";
 
         private static string ClientIpAddress => "203.0.113.10";
 
@@ -65,14 +65,14 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
         }
 
         [Test]
-        public async Task GivenAAccountLinkedToADevice_WhenGettingByDeviceName_ThenTheAccountsAreReturned()
+        public async Task GivenAAccountLinkedToADevice_WhenGettingByName_ThenTheAccountsAreReturned()
         {
             await CreateAccountAsync(AccountEmail, AccountPassword);
-            await LinkDeviceAsync(DeviceName, AccountEmail);
+            await CreateDeviceAsync(Name, AccountEmail);
 
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Get,
-                $"/Devices/{DeviceName}",
+                $"/Devices/{Name}",
                 HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
                 null);
 
@@ -81,7 +81,7 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
             GetAccountByDeviceResponse responseBody =
                 await DeserialiseResponseAsync<GetAccountByDeviceResponse>(response);
 
-            Assert.That(responseBody.DeviceName, Is.EqualTo(DeviceName));
+            Assert.That(responseBody.Name, Is.EqualTo(Name));
             Assert.That(responseBody.AccountId, Is.Not.EqualTo(Guid.Empty));
             Assert.That(responseBody.Email, Is.EqualTo(AccountEmail));
             Assert.That(responseBody.Password, Is.EqualTo(AccountPassword));
@@ -92,11 +92,11 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
         {
             await CreateAccountAsync(AccountEmail, AccountPassword);
             await CreateAccountAsync(OtherAccountEmail, OtherAccountPassword);
-            await LinkDeviceAsync(DeviceName, AccountEmail);
+            await CreateDeviceAsync(Name, AccountEmail);
 
             HttpResponseMessage linkResponse = await SendAsync(
                 HttpMethod.Put,
-                $"/Devices/{DeviceName}/account",
+                $"/Devices/{Name}/account",
                 HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
                 BuildChangeDeviceAccountRequest(OtherAccountEmail));
 
@@ -104,7 +104,7 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
 
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Get,
-                $"/Devices/{DeviceName}",
+                $"/Devices/{Name}",
                 HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
                 null);
 
@@ -116,11 +116,11 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
         }
 
         [Test]
-        public async Task GivenAMissingDevice_WhenGettingByDeviceName_ThenTheRequestIsNotFound()
+        public async Task GivenAMissingDevice_WhenGettingByName_ThenTheRequestIsNotFound()
         {
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Get,
-                $"/Devices/{DeviceName}",
+                $"/Devices/{Name}",
                 HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
                 null);
 
@@ -128,15 +128,59 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
         }
 
         [Test]
-        public async Task GivenAMissingAccount_WhenChangingTheDeviceLink_ThenTheRequestIsNotFound()
+        public async Task GivenAMissingDevice_WhenChangingTheDeviceLink_ThenTheRequestIsNotFound()
         {
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
-                $"/Devices/{DeviceName}/account",
+                $"/Devices/{Name}/account",
                 HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
                 BuildChangeDeviceAccountRequest(AccountEmail));
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenAMissingAccount_WhenChangingTheDeviceLink_ThenTheRequestIsNotFound()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Put,
+                $"/Devices/{Name}/account",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                BuildChangeDeviceAccountRequest(OtherAccountEmail));
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenANewDevice_WhenCreatingIt_ThenTheRequestSucceeds()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Post,
+                "/Devices",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                BuildCreateDeviceRequest(Name, AccountEmail));
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), await response.Content.ReadAsStringAsync());
+        }
+
+        [Test]
+        public async Task GivenAnExistingDevice_WhenCreatingItAgain_ThenTheRequestIsRejected()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Post,
+                "/Devices",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                BuildCreateDeviceRequest(Name, AccountEmail));
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         }
 
         [Test]
@@ -173,11 +217,11 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
                 HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
                 BuildAddAccountRequest(email, password));
 
-        private Task<HttpResponseMessage> LinkDeviceAsync(string deviceName, string email) => SendAsync(
-            HttpMethod.Put,
-            $"/Devices/{deviceName}/account",
+        private Task<HttpResponseMessage> CreateDeviceAsync(string name, string email) => SendAsync(
+            HttpMethod.Post,
+            "/Devices",
             HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
-            BuildChangeDeviceAccountRequest(email));
+            BuildCreateDeviceRequest(name, email));
 
         private async Task<HttpResponseMessage> SendAsync(
             HttpMethod method,
@@ -206,6 +250,14 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
         {
             Email = email,
             Password = password
+        };
+
+        private static CreateDeviceRequest BuildCreateDeviceRequest(
+            string name,
+            string email) => new()
+        {
+            Name = name,
+            Email = email
         };
 
         private static ChangeDeviceAccountRequest BuildChangeDeviceAccountRequest(string email) => new()

@@ -28,7 +28,7 @@ API controllers (`HoneygainGatherersOrchestrator.Api.Controllers`) depend on ser
 | Controller | Route | Methods | Auth key |
 |------------|-------|---------|----------|
 | `AccountsController` | `/Accounts` | `POST` | Administrator |
-| `DevicesController` | `/Devices` | `GET {deviceName}`, `PUT {deviceName}/account` | User / Administrator |
+| `DevicesController` | `/Devices` | `POST`, `GET {name}`, `PUT {name}/account` | Administrator / User / Administrator |
 
 Each controller action uses `NuciApiController.ProcessRequest(request, func, authorisation)`, which validates the request, authorises the API key, extracts the HMAC token header, runs the action, and returns `Ok`.
 
@@ -37,11 +37,11 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 | Service | File | Key behaviour |
 |---------|------|---------------|
 | `AccountService` | `HoneygainGatherersOrchestrator/Service/AccountService.cs` | Adds an account with a server-generated identifier (`Guid.NewGuid()`); clients never supply the account identifier. |
-| `DeviceService` | `HoneygainGatherersOrchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates or changes a device link (upsert); rejects missing accounts and devices with `KeyNotFoundException`. |
+| `DeviceService` | `HoneygainGatherersOrchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates devices (`CreateDevice`, rejects duplicates with `ArgumentException`); changes links of existing devices; rejects missing accounts and devices with `KeyNotFoundException`. |
 
 ### Link semantics
 
-`DeviceService.ChangeDeviceAccount` is an upsert: if no device with the given name exists, a new `DeviceDataObject` with a fresh `Guid` is added; otherwise its `AccountId` is updated in place. Because the repository key is `DeviceDataObject.Id`, renaming would change data rather than relink — only `PUT /Devices/{deviceName}/account` relinks.
+`DeviceService.CreateDevice` adds a new `DeviceDataObject` with a server-generated `Guid` and rejects duplicate names. `DeviceService.ChangeDeviceAccount` updates the `AccountId` of an existing device in place and rejects unknown devices. Because the repository key is `DeviceDataObject.Id`, renaming would change data rather than relink — only `PUT /Devices/{name}/account` relinks.
 
 ## Integration models
 
@@ -52,6 +52,7 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 | `Account` (domain) | `Service/Models/Account.cs` | `Guid Id`, `string Email`, `string Password` |
 | `Device` (domain) | `Service/Models/Device.cs` | `Guid Id`, `string Name`, `Guid AccountId` |
 | `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` |
+| `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email` |
 | `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` |
-| `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `deviceName` |
-| `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `deviceName`, `accountId`, `email`, `password` |
+| `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` |
+| `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password` |

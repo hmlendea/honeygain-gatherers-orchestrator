@@ -26,13 +26,15 @@ Interface: `IDeviceService`.
 
 | Method | Input | Output | Behaviour |
 |--------|-------|--------|-----------|
-| `GetAccountByDevice` | `string deviceName` | `GetAccountByDeviceResponse` | Case-insensitive device lookup; gets the linked account. |
-| `ChangeDeviceAccount` | `string deviceName`, `ChangeDeviceAccountRequest` | `void` | Upsert link; creates missing device; validates account existence. |
+| `GetAccountByDevice` | `string name` | `GetAccountByDeviceResponse` | Case-insensitive device lookup; gets the linked account. |
+| `CreateDevice` | `CreateDeviceRequest` | `void` | Creates a device with a server-generated identifier; rejects duplicate names; validates account existence. |
+| `ChangeDeviceAccount` | `string name`, `ChangeDeviceAccountRequest` | `void` | Relinks an existing device; validates device and account existence. |
 
 ### Failure paths
 
 | Cause | Exception | HTTP status |
 |-------|-----------|-------------|
+| Duplicate device name | `ArgumentException` | `400 BadRequest` |
 | Unknown device | `KeyNotFoundException` | `404 NotFound` |
 | Unknown account | `KeyNotFoundException` | `404 NotFound` |
 

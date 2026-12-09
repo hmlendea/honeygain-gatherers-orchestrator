@@ -19,8 +19,8 @@ namespace HoneygainGatherersOrchestrator.Api.Responses
         /// <summary>
         /// Gets or sets the device name.
         /// </summary>
-        [JsonPropertyName("deviceName")]
-        public string DeviceName { get; set; } = string.Empty;
+        [JsonPropertyName("name")]
+        public string Name { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the linked account identifier.

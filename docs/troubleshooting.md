@@ -16,9 +16,9 @@ The replay-protection middleware rejects a repeated `(clientId, requestId, path)
 
 `NuciApiAuthorisation.ApiKey` supports a bare key or `Bearer <key>`; confirm the exact key bound from configuration matches the supplied value and that the key belongs to the action (administrator for writes, user for reads).
 
-## Symptom: `404` on `GET /Devices/{deviceName}`
+## Symptom: `404` on `GET /Devices/{name}`
 
-The device name was never created or uses a different case. Device names are compared case-insensitively; names are created implicitly by `PUT /Devices/{deviceName}/account`.
+The device name was never created or uses a different case. Device names are compared case-insensitively; create devices explicitly with `POST /Devices`.
 
 ## Symptom: service refuses to start
 

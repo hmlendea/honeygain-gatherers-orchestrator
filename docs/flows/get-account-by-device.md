@@ -8,9 +8,9 @@ sequenceDiagram
     participant DeviceRepo as Device repository
     participant AccountRepo as Account repository
 
-    Client->>Controller: GET /Devices/{deviceName} (user API key)
+    Client->>Controller: GET /Devices/{name} (user API key)
     Controller->>Controller: ProcessRequest → authorise user key
-    Controller->>Service: GetAccountByDevice(deviceName)
+    Controller->>Service: GetAccountByDevice(name)
     Service->>DeviceRepo: Find(name equalsIgnoreCase)
     alt No device
         Service-->>Controller: KeyNotFoundException
@@ -18,7 +18,7 @@ sequenceDiagram
     else Device found
         Service->>AccountRepo: Get(device.AccountId)
         Service-->>Controller: GetAccountByDeviceResponse
-        Controller-->>Client: 200 OK {deviceId,deviceName,accountId,email,password}
+        Controller-->>Client: 200 OK {deviceId,name,accountId,email,password}
     end
 ```
 

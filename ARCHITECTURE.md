@@ -202,8 +202,9 @@ flowchart LR
 | Interface or Integration | Direction | Contract | Owner | Failure Semantics |
 |--------------------------|-----------|----------|-------|-------------------|
 | `POST /Accounts` | Inbound | JSON request and response | `AccountsController` | Missing account, duplicates, or invalid input return an error response |
-| `GET /Devices/{deviceName}` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
-| `PUT /Devices/{deviceName}/account` | Inbound | JSON request and response | `DevicesController` | Unknown account returns a not-found response |
+| `GET /Devices/{name}` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
+| `POST /Devices` | Inbound | JSON request and response | `DevicesController` | Duplicate device name or unknown account returns an error response |
+| `PUT /Devices/{name}/account` | Inbound | JSON request and response | `DevicesController` | Unknown device or account returns a not-found response |
 | NuciDAL JSON repository | Outbound | Local JSON files | `AccountService`, `DeviceService` | Repository exceptions propagate to the exception-handling middleware |
 
 ## 🔀 Key Processes
@@ -236,9 +237,9 @@ sequenceDiagram
     participant Service as DeviceService
     participant DeviceRepo as Device repository
     participant AccountRepo as Account repository
-    Gatherer->>Controller: GET /Devices/{deviceName}
+    Gatherer->>Controller: GET /Devices/{name}
     Controller->>Controller: Authorise with user API key
-    Controller->>Service: GetAccountByDevice(deviceName)
+    Controller->>Service: GetAccountByDevice(name)
     Service->>DeviceRepo: Find by name
     DeviceRepo-->>Service: Device or none
     Service->>AccountRepo: Get(accountId)
@@ -258,22 +259,19 @@ sequenceDiagram
     participant Service as DeviceService
     participant AccountRepo as Account repository
     participant DeviceRepo as Device repository
-    Admin->>Controller: PUT /Devices/{deviceName}/account
+    Admin->>Controller: PUT /Devices/{name}/account
     Controller->>Controller: Authorise with administrator API key
-    Controller->>Service: ChangeDeviceAccount(deviceName, request)
+    Controller->>Service: ChangeDeviceAccount(name, request)
     Service->>AccountRepo: Find(account e-mail equalsIgnoreCase)
     AccountRepo-->>Service: Account or none
-    alt Account missing
-        Service-->>Controller: KeyNotFoundException
-    else Account exists
-        Service->>DeviceRepo: Add or Update
-        Service->>DeviceRepo: SaveChanges
-        Service-->>Controller: Completion
-    end
+    Service->>DeviceRepo: Find by name
+    DeviceRepo-->>Service: Device or none
+    Service->>DeviceRepo: Update and SaveChanges
+    Service-->>Controller: Completion
     Controller-->>Admin: Response
 ```
 
-The link change creates the device when it does not exist and updates its account otherwise, so a device is never linked to more than one account.
+The link change updates the account of an existing device, so a device is never linked to more than one account. Devices are created separately through `POST /Devices`.
 
 ## 🧵 Cross-Cutting Concerns
 

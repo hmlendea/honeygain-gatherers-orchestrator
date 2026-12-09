@@ -5,8 +5,9 @@
 | Endpoint | Controller | Action | Auth | Body |
 |----------|------------|--------|------|------|
 | `POST /Accounts` | `AccountsController.Post` | `AddAccount` | Administrator key | `AddAccountRequest` |
-| `GET /Devices/{deviceName}` | `DevicesController.Get` | `GetAccountByDevice` | User key | — |
-| `PUT /Devices/{deviceName}/account` | `DevicesController.PutAccount` | `ChangeDeviceAccount` | Administrator key | `ChangeDeviceAccountRequest` |
+| `POST /Devices` | `DevicesController.Post` | `CreateDevice` | Administrator key | `CreateDeviceRequest` |
+| `GET /Devices/{name}` | `DevicesController.Get` | `GetAccountByDevice` | User key | — |
+| `PUT /Devices/{name}/account` | `DevicesController.PutAccount` | `ChangeDeviceAccount` | Administrator key | `ChangeDeviceAccountRequest` |
 
 ## Request binding
 

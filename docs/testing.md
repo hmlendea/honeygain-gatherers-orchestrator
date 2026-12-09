@@ -31,9 +31,9 @@ Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are 
 `ApiTests` (7 tests), each isolates a fresh `HoneygainGatherersOrchestratorFactory` with a temporary data directory:
 
 - `GivenANewAccount_WhenCreatingIt_ThenTheRequestSucceeds`
-- `GivenAAccountLinkedToADevice_WhenGettingByDeviceName_ThenTheAccountsAreReturned`
+- `GivenAAccountLinkedToADevice_WhenGettingByName_ThenTheAccountsAreReturned`
 - `GivenADeviceLinkedToAAccount_WhenChangingTheLink_ThenTheAccountsReflectTheNewLink`
-- `GivenAMissingDevice_WhenGettingByDeviceName_ThenTheRequestIsNotFound`
+- `GivenAMissingDevice_WhenGettingByName_ThenTheRequestIsNotFound`
 - `GivenAMissingAccount_WhenChangingTheDeviceLink_ThenTheRequestIsNotFound`
 - `GivenAnIncorrectApiKey_WhenCreatingAAccount_ThenTheRequestIsRejected`
 - `GivenMissingSecurityHeaders_WhenCreatingAAccount_ThenTheRequestIsRejected`

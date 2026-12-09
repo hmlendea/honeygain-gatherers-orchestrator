@@ -12,6 +12,18 @@ curl -X POST https://localhost:5001/Accounts \
   -d '{"email":"ilarion.pintilie@nucilandia.ro","password":"P@ssw0rd!"}'
 ```
 
+## Create a device
+
+```bash
+curl -X POST https://localhost:5001/Devices \
+  -H "Authorization: $ADMIN_KEY" \
+  -H "X-Client-ID: admin-cli" \
+  -H "X-Request-ID: $(uuidgen | tr 'a-z' 'A-Z')" \
+  -H "X-Timestamp: $(date -u +%Y-%m-%dT%H:%M:%S%z)" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"gatherer-alpha","email":"ilarion.pintilie@nucilandia.ro"}'
+```
+
 ## Link a device
 
 ```bash
@@ -39,7 +51,7 @@ Response:
 ```json
 {
   "deviceId": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-  "deviceName": "gatherer-alpha",
+  "name": "gatherer-alpha",
   "accountId": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
   "email": "ilarion.pintilie@nucilandia.ro",
   "password": "P@ssw0rd!"

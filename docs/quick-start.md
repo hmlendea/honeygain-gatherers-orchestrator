@@ -41,8 +41,9 @@ dotnet run --project HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrat
 The API listens on the ASP.NET Core default URLs and projects the endpoints:
 
 - `POST /Accounts` (administrator API key)
-- `GET /Devices/{deviceName}` (user API key)
-- `PUT /Devices/{deviceName}/account` (administrator API key)
+- `POST /Devices` (administrator API key)
+- `GET /Devices/{name}` (user API key)
+- `PUT /Devices/{name}/account` (administrator API key)
 
 ## Test
 
