@@ -55,7 +55,7 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`.
 | Parameter | Type | Constraints | Example |
 |-----------|------|-------------|---------|
 | Path `deviceName` | `string` | required | `gatherer-alpha` |
-| Body `accountId` | `Guid` | required | `b58f0e2d-8c1c-4f7d-9a4e-2e6f3c5d1a7b` |
+| Body `email` | `string` | required | `ilarion.pintilie@nucilandia.ro` |
 
 Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
 
@@ -71,7 +71,7 @@ Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
 
 ### Behaviour summary
 
-Upserts the device link: creates a device with a fresh GUID when the name is unknown; otherwise updates `AccountId` in place and persists. The device remains linked to exactly one account.
+Resolves the target account by e-mail (case-insensitive) and upserts the device link: creates a device with a fresh server-generated GUID when the name is unknown; otherwise updates `AccountId` in place and persists. The device remains linked to exactly one account.
 
 ### Flow references
 

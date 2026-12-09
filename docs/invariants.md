@@ -4,8 +4,8 @@
 |-----------|-------------|-------------|
 | `apiKey` per action matches role | `AccountsController` (admin), `DevicesController.Get` (user), `DevicesController.PutAccount` (admin) | Integration tests |
 | One `AccountId` per device | `DeviceDataObject.AccountId` | Type-level |
-| Device link target exists | `DeviceService.ChangeDeviceAccount` (`TryGet` → `KeyNotFoundException`) | Unit/integration tests |
-| Account identifiers are unique | `AccountService.AddAccount` (`ContainsId` → `ArgumentException`) | Unit tests |
+| Device link target exists | `DeviceService.ChangeDeviceAccount` (resolve by e-mail → `KeyNotFoundException`) | Unit/integration tests |
+| Account and device identifiers are server-generated | `Guid.NewGuid()` in `AccountService.AddAccount` and `DeviceService.ChangeDeviceAccount` | Unit/integration tests |
 | Device-name lookup is case-insensitive | `Equals(deviceName, …, OrdinalIgnoreCase)` | Unit/integration tests |
 | JSON stores exist before first request | `Startup.CreateStoreIfMissing` | Startup flow |
 | Required settings non-blank | `ServiceCollectionExtensions.ValidateSettings` | Factory startup in integration tests |

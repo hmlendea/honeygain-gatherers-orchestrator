@@ -1,4 +1,3 @@
-using System;
 using System.Text.Json.Serialization;
 
 using NuciAPI.Requests;
@@ -11,9 +10,9 @@ namespace HoneygainGatherersOrchestrator.Api.Requests
     public class ChangeDeviceAccountRequest : NuciApiRequest
     {
         /// <summary>
-        /// Gets or sets the new account identifier.
+        /// Gets or sets the account e-mail address used to identify the account to link.
         /// </summary>
-        [JsonPropertyName("accountId")]
-        public Guid AccountId { get; set; }
+        [JsonPropertyName("email")]
+        public string Email { get; set; } = string.Empty;
     }
 }

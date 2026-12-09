@@ -19,9 +19,11 @@ namespace HoneygainGatherersOrchestrator.Service
     {
         public void AddAccount(AddAccountRequest request)
         {
+            Guid accountId = Guid.NewGuid();
+
             IEnumerable<LogInfo> logInfos =
             [
-                new(MyLogInfoKey.AccountId, request.AccountId),
+                new(MyLogInfoKey.AccountId, accountId),
                 new(MyLogInfoKey.Email, request.Email)
             ];
 
@@ -32,19 +34,9 @@ namespace HoneygainGatherersOrchestrator.Service
 
             try
             {
-                bool accountAlreadyExists = accountRepository
-                    .ContainsId(request.AccountId);
-
-                if (accountAlreadyExists)
-                {
-                    throw new ArgumentException(
-                        $"An account with identifier {request.AccountId} already exists.",
-                        nameof(request.AccountId));
-                }
-
                 Account account = new()
                 {
-                    Id = request.AccountId,
+                    Id = accountId,
                     Email = request.Email,
                     Password = request.Password
                 };

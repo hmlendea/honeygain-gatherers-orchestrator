@@ -36,7 +36,7 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 
 | Service | File | Key behaviour |
 |---------|------|---------------|
-| `AccountService` | `HoneygainGatherersOrchestrator/Service/AccountService.cs` | Adds an account; rejects duplicate identifiers with `ArgumentException`. |
+| `AccountService` | `HoneygainGatherersOrchestrator/Service/AccountService.cs` | Adds an account with a server-generated identifier (`Guid.NewGuid()`); clients never supply the account identifier. |
 | `DeviceService` | `HoneygainGatherersOrchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates or changes a device link (upsert); rejects missing accounts and devices with `KeyNotFoundException`. |
 
 ### Link semantics
@@ -51,7 +51,7 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 | `DeviceDataObject` | `DataAccess/DataObjects/DeviceDataObject.cs` | `Guid Id`, `string Name`, `Guid AccountId` |
 | `Account` (domain) | `Service/Models/Account.cs` | `Guid Id`, `string Email`, `string Password` |
 | `Device` (domain) | `Service/Models/Device.cs` | `Guid Id`, `string Name`, `Guid AccountId` |
-| `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `accountId`, `email`, `password` |
-| `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `accountId` |
+| `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` |
+| `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `deviceName` |
 | `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `deviceName`, `accountId`, `email`, `password` |

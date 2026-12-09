@@ -21,7 +21,6 @@ Mapping is performed by `NuciAPI.Middleware.ExceptionHandling.ExceptionHandlingM
 
 | Source | Exception | Meaning |
 |--------|-----------|---------|
-| `AccountService.AddAccount` | `ArgumentException` | Duplicate `accountId`. |
 | `DeviceService.GetAccountByDevice` | `KeyNotFoundException` | Device name not found. |
 | `DeviceService.ChangeDeviceAccount` | `KeyNotFoundException` | Target account not found. |
 

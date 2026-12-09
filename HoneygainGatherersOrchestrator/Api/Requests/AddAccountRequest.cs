@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
@@ -11,12 +10,6 @@ namespace HoneygainGatherersOrchestrator.Api.Requests
     /// </summary>
     public class AddAccountRequest : NuciApiRequest
     {
-        /// <summary>
-        /// Gets or sets the account identifier.
-        /// </summary>
-        [JsonPropertyName("accountId")]
-        public Guid AccountId { get; set; }
-
         /// <summary>
         /// Gets or sets the account e-mail address.
         /// </summary>

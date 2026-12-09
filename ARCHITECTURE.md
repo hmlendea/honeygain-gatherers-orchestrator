@@ -219,14 +219,13 @@ sequenceDiagram
     Admin->>Controller: POST /Accounts
     Controller->>Controller: Authorise with administrator API key
     Controller->>Service: AddAccount(request)
-    Service->>Repository: ContainsId(accountId)
-    Repository-->>Service: Result
+    Service->>Service: Generate accountId (Guid.NewGuid)
     Service->>Repository: Add and SaveChanges
     Service-->>Controller: Completion
     Controller-->>Admin: Success response
 ```
 
-The service rejects an account identifier that already exists and persists the new account otherwise.
+The service generates the account identifier server-side (`Guid.NewGuid()`); clients never supply it.
 
 ### Read Accounts by Device Name
 
@@ -262,7 +261,7 @@ sequenceDiagram
     Admin->>Controller: PUT /Devices/{deviceName}/account
     Controller->>Controller: Authorise with administrator API key
     Controller->>Service: ChangeDeviceAccount(deviceName, request)
-    Service->>AccountRepo: TryGet(accountId)
+    Service->>AccountRepo: Find(account e-mail equalsIgnoreCase)
     AccountRepo-->>Service: Account or none
     alt Account missing
         Service-->>Controller: KeyNotFoundException

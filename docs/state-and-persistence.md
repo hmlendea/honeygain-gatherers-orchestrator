@@ -21,8 +21,8 @@ Both are implemented by NuciDAL `JsonRepository<Guid, TDataObject>` (see `Honeyg
 
 NuciDAL repositories load the JSON file lazily, apply in-memory mutations, and persist on `SaveChanges()`.
 
-- `AccountService.AddAccount` calls `ContainsId`, then `Add`, then `SaveChanges`.
-- `DeviceService.ChangeDeviceAccount` calls `TryGet`, then `Add`/`Update`, then `SaveChanges`.
+- `AccountService.AddAccount` generates a fresh identifier, then calls `Add`, then `SaveChanges`.
+- `DeviceService.ChangeDeviceAccount` resolves the account by e-mail, then calls `Add`/`Update`, then `SaveChanges`.
 - `DeviceService.GetAccountByDevice` performs read-only `Find` and `Get`.
 
 ## Consistency

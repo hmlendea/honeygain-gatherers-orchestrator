@@ -80,7 +80,7 @@ namespace HoneygainGatherersOrchestrator.Service
             IEnumerable<LogInfo> logInfos =
             [
                 new(MyLogInfoKey.DeviceName, deviceName),
-                new(MyLogInfoKey.AccountId, request.AccountId)
+                new(MyLogInfoKey.Email, request.Email)
             ];
 
             logger.Info(
@@ -91,12 +91,13 @@ namespace HoneygainGatherersOrchestrator.Service
             try
             {
                 AccountDataObject? accountDataObject = accountRepository
-                    .TryGet(request.AccountId);
+                    .Find(account => account.Email.Equals(request.Email, StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault();
 
                 if (accountDataObject is null)
                 {
                     throw new KeyNotFoundException(
-                        $"No account with identifier {request.AccountId} exists.");
+                        $"No account with e-mail '{request.Email}' exists.");
                 }
 
                 DeviceDataObject? deviceDataObject = deviceRepository

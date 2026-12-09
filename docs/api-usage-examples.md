@@ -9,7 +9,7 @@ curl -X POST https://localhost:5001/Accounts \
   -H "X-Request-ID: $(uuidgen | tr 'a-z' 'A-Z')" \
   -H "X-Timestamp: $(date -u +%Y-%m-%dT%H:%M:%S%z)" \
   -H "Content-Type: application/json" \
-  -d '{"accountId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","email":"ilarion.pintilie@nucilandia.ro","password":"P@ssw0rd!"}'
+  -d '{"email":"ilarion.pintilie@nucilandia.ro","password":"P@ssw0rd!"}'
 ```
 
 ## Link a device
@@ -21,7 +21,7 @@ curl -X PUT https://localhost:5001/Devices/gatherer-alpha/account \
   -H "X-Request-ID: $(uuidgen | tr 'a-z' 'A-Z')" \
   -H "X-Timestamp: $(date -u +%Y-%m-%dT%H:%M:%S%z)" \
   -H "Content-Type: application/json" \
-  -d '{"accountId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301"}'
+  -d '{"email":"ilarion.pintilie@nucilandia.ro"}'
 ```
 
 ## Retrieve the linked account

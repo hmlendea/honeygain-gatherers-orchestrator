@@ -29,8 +29,8 @@ Each extension method takes a single source parameter (`this …`) and returns t
 
 | Symbol | File | JSON keys | Notes |
 |--------|------|-----------|-------|
-| `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `accountId`, `email`, `password` | `email`/`password` required |
-| `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `accountId` | — |
+| `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` | `email`/`password` required; the identifier is generated server-side |
+| `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` | Identifies the target account by e-mail address |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `deviceName` | — |
 | `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `deviceName`, `accountId`, `email`, `password` | Returns linked account |
 

@@ -19,8 +19,6 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
     [TestFixture]
     public class AccountServiceTests
     {
-        private static readonly Guid AccountIdentifier = Guid.Parse("3f2504e0-4f89-11d3-9a0c-0305e82c3301");
-
         private static readonly string AccountEmail = "ilarion.pintilie@nucilandia.ro";
 
         private static readonly string AccountPassword = "P@ssw0rd!";
@@ -38,20 +36,13 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         }
 
         [Test]
-        public void GivenANewAccount_WhenAddingAccount_ThenTheAccountIsStored()
+        public void GivenANewAccount_WhenAddingAccount_ThenTheAccountIsStoredWithAServerGeneratedIdentifier()
         {
-            accountRepositoryMock
-                .Setup(repository => repository.ContainsId(AccountIdentifier))
-                .Returns(false);
-            accountRepositoryMock
-                .Setup(repository => repository.Find(It.IsAny<Func<AccountDataObject, bool>>()))
-                .Returns<Func<AccountDataObject, bool>>(predicate => new List<AccountDataObject>().Where(predicate));
-
             accountService.AddAccount(BuildAddAccountRequest());
 
             accountRepositoryMock.Verify(
                 repository => repository.Add(It.Is<AccountDataObject>(account =>
-                    account.Id == AccountIdentifier &&
+                    account.Id != Guid.Empty &&
                     account.Email == AccountEmail &&
                     account.Password == AccountPassword)),
                 Times.Once);
@@ -60,28 +51,8 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
                 Times.Once);
         }
 
-        [Test]
-        public void GivenAnExistingAccount_WhenAddingAccount_ThenAnArgumentExceptionIsThrown()
-        {
-            accountRepositoryMock
-                .Setup(repository => repository.ContainsId(AccountIdentifier))
-                .Returns(true);
-
-            AddAccountRequest request = BuildAddAccountRequest();
-
-            Assert.Throws<ArgumentException>(() => accountService.AddAccount(request));
-
-            accountRepositoryMock.Verify(
-                repository => repository.Add(It.IsAny<AccountDataObject>()),
-                Times.Never);
-            accountRepositoryMock.Verify(
-                repository => repository.SaveChanges(),
-                Times.Never);
-        }
-
         private static AddAccountRequest BuildAddAccountRequest() => new()
         {
-            AccountId = AccountIdentifier,
             Email = AccountEmail,
             Password = AccountPassword
         };

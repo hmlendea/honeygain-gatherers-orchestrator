@@ -11,7 +11,7 @@ sequenceDiagram
     Admin->>Controller: PUT /Devices/{deviceName}/account (admin key)
     Controller->>Controller: ProcessRequest → authorise admin key
     Controller->>Service: ChangeDeviceAccount(deviceName, request)
-    Service->>AccountRepo: TryGet(accountId)
+    Service->>AccountRepo: Find(account e-mail equalsIgnoreCase)
     alt Account missing
         Service-->>Controller: KeyNotFoundException
         Controller-->>Admin: 404 NotFound
@@ -20,7 +20,7 @@ sequenceDiagram
         alt Device missing
             Service->>DeviceRepo: Add(new DeviceDataObject{Id=Guid.NewGuid(),Name,AccountId})
         else Device exists
-            Service->>DeviceRepo: Update(existing → AccountId=accountId)
+            Service->>DeviceRepo: Update(existing → AccountId=resolved account Id)
         end
         Service->>DeviceRepo: SaveChanges()
         Controller--->>Admin: 200 OK
@@ -33,7 +33,7 @@ This is the only endpoint that creates devices. A call with a new device name cr
 
 ## Notes
 
-- The target account must already exist; otherwise a `KeyNotFoundException` yields `404 NotFound`.
+- The target account is resolved by e-mail (case-insensitive) and must already exist; otherwise a `KeyNotFoundException` yields `404 NotFound`. New devices receive a server-generated `Guid` identifier.
 - The device name is matched case-insensitively and stored as supplied on first creation.
 
 ## Related

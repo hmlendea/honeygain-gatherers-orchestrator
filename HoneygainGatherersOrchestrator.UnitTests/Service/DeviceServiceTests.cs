@@ -32,6 +32,8 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
 
         private static readonly string AccountPassword = "P@ssw0rd!";
 
+        private static readonly string OtherAccountEmail = "solaire@example.org";
+
         private Mock<IFileRepository<Guid, AccountDataObject>> accountRepositoryMock;
         private Mock<IFileRepository<Guid, DeviceDataObject>> deviceRepositoryMock;
         private DeviceService deviceService;
@@ -81,14 +83,12 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         }
 
         [Test]
-        public void GivenAnExistingDevice_WhenChangingDeviceAccount_ThenTheLinkIsUpdated()
+        public void GivenAnExistingDevice_WhenChangingDeviceAccountByEmail_ThenTheLinkIsUpdated()
         {
             SetupDevices(BuildDeviceDataObject(AccountIdentifier));
-            accountRepositoryMock
-                .Setup(repository => repository.TryGet(OtherAccountIdentifier))
-                .Returns(BuildAccountDataObject(OtherAccountIdentifier));
+            SetupAccounts(BuildAccountDataObject(AccountIdentifier), BuildAccountDataObject(OtherAccountIdentifier, OtherAccountEmail));
 
-            deviceService.ChangeDeviceAccount(DeviceName, BuildChangeDeviceAccountRequest(OtherAccountIdentifier));
+            deviceService.ChangeDeviceAccount(DeviceName, BuildChangeDeviceAccountRequest(OtherAccountEmail));
 
             deviceRepositoryMock.Verify(
                 repository => repository.Update(It.Is<DeviceDataObject>(device =>
@@ -101,17 +101,16 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         }
 
         [Test]
-        public void GivenAMissingDevice_WhenChangingDeviceAccount_ThenANewLinkIsCreated()
+        public void GivenAMissingDevice_WhenChangingDeviceAccountByEmail_ThenANewLinkIsCreatedWithAServerGeneratedIdentifier()
         {
             SetupDevices();
-            accountRepositoryMock
-                .Setup(repository => repository.TryGet(AccountIdentifier))
-                .Returns(BuildAccountDataObject(AccountIdentifier));
+            SetupAccounts(BuildAccountDataObject(AccountIdentifier));
 
-            deviceService.ChangeDeviceAccount(DeviceName, BuildChangeDeviceAccountRequest(AccountIdentifier));
+            deviceService.ChangeDeviceAccount(DeviceName, BuildChangeDeviceAccountRequest(AccountEmail));
 
             deviceRepositoryMock.Verify(
                 repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                    device.Id != Guid.Empty &&
                     device.Name == DeviceName &&
                     device.AccountId == AccountIdentifier)),
                 Times.Once);
@@ -121,14 +120,12 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         }
 
         [Test]
-        public void GivenAMissingAccount_WhenChangingDeviceAccount_ThenAKeyNotFoundExceptionIsThrown()
+        public void GivenAMissingAccount_WhenChangingDeviceAccountByEmail_ThenAKeyNotFoundExceptionIsThrown()
         {
             SetupDevices(BuildDeviceDataObject(AccountIdentifier));
-            accountRepositoryMock
-                .Setup(repository => repository.TryGet(OtherAccountIdentifier))
-                .Returns(AccountDataObjectOrNull(null));
+            SetupAccounts(BuildAccountDataObject(AccountIdentifier));
 
-            ChangeDeviceAccountRequest request = BuildChangeDeviceAccountRequest(OtherAccountIdentifier);
+            ChangeDeviceAccountRequest request = BuildChangeDeviceAccountRequest(OtherAccountEmail);
 
             Assert.Throws<KeyNotFoundException>(() => deviceService.ChangeDeviceAccount(DeviceName, request));
 
@@ -144,14 +141,12 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
         }
 
         [Test]
-        public void GivenAMissingDeviceAndAccount_WhenChangingDeviceAccount_ThenNothingIsCreated()
+        public void GivenAMissingDeviceAndAccount_WhenChangingDeviceAccountByEmail_ThenNothingIsCreated()
         {
             SetupDevices();
-            accountRepositoryMock
-                .Setup(repository => repository.TryGet(AccountIdentifier))
-                .Returns(AccountDataObjectOrNull(null));
+            SetupAccounts();
 
-            ChangeDeviceAccountRequest request = BuildChangeDeviceAccountRequest(AccountIdentifier);
+            ChangeDeviceAccountRequest request = BuildChangeDeviceAccountRequest(AccountEmail);
 
             Assert.Throws<KeyNotFoundException>(() => deviceService.ChangeDeviceAccount(DeviceName, request));
 
@@ -162,6 +157,11 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
                 repository => repository.SaveChanges(),
                 Times.Never);
         }
+
+        private void SetupAccounts(params AccountDataObject[] accounts)
+            => accountRepositoryMock
+                .Setup(repository => repository.Find(It.IsAny<Func<AccountDataObject, bool>>()))
+                .Returns<Func<AccountDataObject, bool>>(predicate => accounts.Where(predicate).ToList());
 
         private void SetupDevices(params DeviceDataObject[] devices)
             => deviceRepositoryMock
@@ -175,6 +175,13 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
             Password = AccountPassword
         };
 
+        private static AccountDataObject BuildAccountDataObject(Guid identifier, string email) => new()
+        {
+            Id = identifier,
+            Email = email,
+            Password = AccountPassword
+        };
+
         private static DeviceDataObject BuildDeviceDataObject(Guid accountId) => new()
         {
             Id = DeviceIdentifier,
@@ -182,11 +189,9 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
             AccountId = accountId
         };
 
-        private static ChangeDeviceAccountRequest BuildChangeDeviceAccountRequest(Guid accountId) => new()
+        private static ChangeDeviceAccountRequest BuildChangeDeviceAccountRequest(string email) => new()
         {
-            AccountId = accountId
+            Email = email
         };
-
-        private static AccountDataObject AccountDataObjectOrNull(AccountDataObject? value) => value!;
     }
 }

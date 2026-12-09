@@ -12,7 +12,6 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`. Endpoint-
 
 | Parameter | Type | Constraints | Example |
 |-----------|------|-------------|---------|
-| Body `accountId` | `Guid` | required | `3f2504e0-4f89-11d3-9a0c-0305e82c3301` |
 | Body `email` | `string` | required | `ilarion.pintilie@nucilandia.ro` |
 | Body `password` | `string` | required | `P@ssw0rd!` |
 
@@ -35,13 +34,12 @@ Success would normally use `NuciApiSuccessResponse.Default`; this endpoint retur
 
 | Condition | Exception | Status | Example |
 |-----------|-----------|--------|---------|
-| Duplicate `accountId` | `ArgumentException` | 400 | `{"success":false,"message":"An account with identifier ... already exists.","code":"BAD_REQUEST","hmac":null}` |
 | Missing/invalid body | model binding | 400 | `{"success":false,"message":"...","code":"BAD_REQUEST","hmac":null}` |
 | Wrong/missing key | `AuthenticationException` | 401 | `{"success":false,"message":"The authentication has failed.","code":"AUTHENTICATION_FAILURE","hmac":null}` |
 
 ### Behaviour summary
 
-Creates an account with the caller-supplied GUID, e-mail, and password. Writes through `JsonRepository<Guid, AccountDataObject>` and persists via `SaveChanges`. Logs `AddAccount` as started/success/failure through NuciLog with `AccountId` and `Email` structured fields (password never logged).
+Creates an account with a server-generated GUID identifier, the supplied e-mail, and the supplied password. Clients never supply the account identifier. Writes through `JsonRepository<Guid, AccountDataObject>` and persists via `SaveChanges`. Logs `AddAccount` as started/success/failure through NuciLog with `AccountId` and `Email` structured fields (password never logged).
 
 ### Flow references
 
