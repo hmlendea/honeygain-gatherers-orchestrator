@@ -37,7 +37,7 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 | Service | File | Key behaviour |
 |---------|------|---------------|
 | `AccountService` | `HoneygainGatherersOrchestrator/Service/AccountService.cs` | Adds an account with a server-generated identifier (`Guid.NewGuid()`); clients never supply the account identifier. |
-| `DeviceService` | `HoneygainGatherersOrchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates devices (`CreateDevice`, rejects duplicates with `ArgumentException`); changes links of existing devices; rejects missing accounts and devices with `KeyNotFoundException`. |
+| `DeviceService` | `HoneygainGatherersOrchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates devices (`CreateDevice`, rejects duplicates with `ArgumentException`); changes links and settings of existing devices; rejects missing accounts and devices with `KeyNotFoundException`; validates device settings. |
 
 ### Link semantics
 
@@ -48,11 +48,16 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 | Symbol | File | Shape |
 |--------|------|-------|
 | `AccountDataObject` | `DataAccess/DataObjects/AccountDataObject.cs` | `Guid Id`, `string Email`, `string Password` |
-| `DeviceDataObject` | `DataAccess/DataObjects/DeviceDataObject.cs` | `Guid Id`, `string Name`, `Guid AccountId` |
+| `DeviceDataObject` | `DataAccess/DataObjects/DeviceDataObject.cs` | `Guid Id`, `string Name`, `Guid AccountId`, `DeviceSettingsDataObject Settings` |
+| `DeviceSettingsDataObject` | `DataAccess/DataObjects/DeviceSettingsDataObject.cs` | `int RetryIntervalMinutes`, `string CollectingNetwork`, `int BatteryLevelLimit`, `bool AllowCollectingOnMobileDataWhileRoaming`, `List<string> WifiSsidBlacklist` |
 | `Account` (domain) | `Service/Models/Account.cs` | `Guid Id`, `string Email`, `string Password` |
-| `Device` (domain) | `Service/Models/Device.cs` | `Guid Id`, `string Name`, `Guid AccountId` |
+| `Device` (domain) | `Service/Models/Device.cs` | `Guid Id`, `string Name`, `Guid AccountId`, `DeviceSettings Settings` |
+| `DeviceSettings` (domain) | `Service/Models/DeviceSettings.cs` | `int RetryIntervalMinutes`, `CollectingNetwork CollectingNetwork`, `int BatteryLevelLimit`, `bool AllowCollectingOnMobileDataWhileRoaming`, `IList<string> WifiSsidBlacklist` |
 | `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` |
-| `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email` |
+| `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email`, `settings` |
+| `DeviceSettingsRequest` | `Api/Requests/DeviceSettingsRequest.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` |
 | `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` |
+| `GetDeviceSettingsRequest` | `Api/Requests/GetDeviceSettingsRequest.cs` | `name` |
 | `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password` |
+| `GetDeviceSettingsResponse` | `Api/Responses/GetDeviceSettingsResponse.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` |

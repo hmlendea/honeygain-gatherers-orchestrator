@@ -23,5 +23,11 @@ namespace HoneygainGatherersOrchestrator.Api.Requests
         [Required]
         [JsonPropertyName("email")]
         public string Email { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the collecting settings of the device. Unspecified settings use their defaults.
+        /// </summary>
+        [JsonPropertyName("settings")]
+        public DeviceSettingsRequest? Settings { get; set; }
     }
 }

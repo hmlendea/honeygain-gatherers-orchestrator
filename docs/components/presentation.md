@@ -8,6 +8,8 @@
 | `POST /Devices` | `DevicesController.Post` | `CreateDevice` | Administrator key | `CreateDeviceRequest` |
 | `GET /Devices/{name}` | `DevicesController.Get` | `GetAccountByDevice` | User key | — |
 | `PUT /Devices/{name}/account` | `DevicesController.PutAccount` | `ChangeDeviceAccount` | Administrator key | `ChangeDeviceAccountRequest` |
+| `GET /Devices/{name}/settings` | `DevicesController.GetSettings` | `GetDeviceSettings` | User key | — |
+| `PUT /Devices/{name}/settings` | `DevicesController.PutSettings` | `ChangeDeviceSettings` | Administrator key | `DeviceSettingsRequest` |
 
 ## Request binding
 
@@ -19,7 +21,7 @@ Routing uses `[Route("[controller]")]`, so path segments are `Accounts` and `Dev
 
 Successful creation and device-link operations return `200 OK` with `NuciApiSuccessResponse.Default` (JSON `{"success":true,"message":"Operation completed successfully.","code":"SUCCESS"}`).
 
-Successful retrieval returns `200 OK` with `GetAccountByDeviceResponse` containing the device and account fields.
+Successful retrieval returns `200 OK` with `GetAccountByDeviceResponse` containing the device and account fields, or `GetDeviceSettingsResponse` containing the device settings.
 
 Error statuses are produced by `NuciAPI.Middleware.ExceptionHandling` as `NuciApiErrorResponse` bodies (`success=false`, `message`, `code`, `hmac` null).
 

@@ -30,6 +30,16 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
 
         private static string Name => "gatherer-alpha";
 
+        private static int RetryIntervalMinutes => 15;
+
+        private static string CollectingNetwork => "Wifi";
+
+        private static int BatteryLevelLimit => 80;
+
+        private static string BlacklistedNetwork => "HomeNetwork";
+
+        private static string OtherBlacklistedNetwork => "CafeNetwork";
+
         private static string ClientIpAddress => "203.0.113.10";
 
         private HoneygainGatherersOrchestratorFactory factory;
@@ -209,6 +219,181 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         }
 
+        [Test]
+        public async Task GivenANewDeviceWithoutSettings_WhenGettingItsSettings_ThenTheDefaultSettingsAreReturned()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Get,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
+                null);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            GetDeviceSettingsResponse responseBody =
+                await DeserialiseResponseAsync<GetDeviceSettingsResponse>(response);
+
+            Assert.That(responseBody.RetryIntervalMinutes, Is.EqualTo(10));
+            Assert.That(responseBody.CollectingNetwork, Is.EqualTo("Any"));
+            Assert.That(responseBody.BatteryLevelLimit, Is.EqualTo(50));
+            Assert.That(responseBody.AllowCollectingOnMobileDataWhileRoaming, Is.False);
+            Assert.That(responseBody.WifiSsidBlacklist, Is.Empty);
+        }
+
+        [Test]
+        public async Task GivenANewDeviceWithSettings_WhenGettingItsSettings_ThenTheProvidedSettingsAreReturned()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail, BuildDeviceSettingsRequest());
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Get,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
+                null);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            GetDeviceSettingsResponse responseBody =
+                await DeserialiseResponseAsync<GetDeviceSettingsResponse>(response);
+
+            Assert.That(responseBody.RetryIntervalMinutes, Is.EqualTo(RetryIntervalMinutes));
+            Assert.That(responseBody.CollectingNetwork, Is.EqualTo(CollectingNetwork));
+            Assert.That(responseBody.BatteryLevelLimit, Is.EqualTo(BatteryLevelLimit));
+            Assert.That(responseBody.AllowCollectingOnMobileDataWhileRoaming, Is.True);
+            Assert.That(
+                responseBody.WifiSsidBlacklist,
+                Is.EqualTo(new[] { BlacklistedNetwork, OtherBlacklistedNetwork }));
+        }
+
+        [Test]
+        public async Task GivenAnExistingDevice_WhenChangingItsSettings_ThenTheSettingsReflectTheRequest()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            HttpResponseMessage changeResponse = await SendAsync(
+                HttpMethod.Put,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                BuildDeviceSettingsRequest());
+
+            Assert.That(changeResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Get,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
+                null);
+
+            GetDeviceSettingsResponse responseBody =
+                await DeserialiseResponseAsync<GetDeviceSettingsResponse>(response);
+
+            Assert.That(responseBody.RetryIntervalMinutes, Is.EqualTo(RetryIntervalMinutes));
+            Assert.That(responseBody.CollectingNetwork, Is.EqualTo(CollectingNetwork));
+            Assert.That(responseBody.BatteryLevelLimit, Is.EqualTo(BatteryLevelLimit));
+            Assert.That(responseBody.AllowCollectingOnMobileDataWhileRoaming, Is.True);
+            Assert.That(
+                responseBody.WifiSsidBlacklist,
+                Is.EqualTo(new[] { BlacklistedNetwork, OtherBlacklistedNetwork }));
+        }
+
+        [Test]
+        public async Task GivenAMissingDevice_WhenGettingItsSettings_ThenTheRequestIsNotFound()
+        {
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Get,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
+                null);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenAMissingDevice_WhenChangingItsSettings_ThenTheRequestIsNotFound()
+        {
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Put,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                BuildDeviceSettingsRequest());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenTheUserApiKey_WhenChangingTheSettings_ThenTheRequestIsRejected()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Put,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetUserApiKey(),
+                BuildDeviceSettingsRequest());
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+
+        [Test]
+        public async Task GivenANonPositiveRetryInterval_WhenChangingTheSettings_ThenTheRequestIsRejected()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            DeviceSettingsRequest settings = BuildDeviceSettingsRequest();
+            settings.RetryIntervalMinutes = 0;
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Put,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                settings);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        }
+
+        [Test]
+        public async Task GivenABatteryLevelLimitOutsideTheAcceptedRange_WhenChangingTheSettings_ThenTheRequestIsRejected()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            DeviceSettingsRequest settings = BuildDeviceSettingsRequest();
+            settings.BatteryLevelLimit = 101;
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Put,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                settings);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        }
+
+        [Test]
+        public async Task GivenAnUnsupportedCollectingNetwork_WhenChangingTheSettings_ThenTheRequestIsRejected()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateDeviceAsync(Name, AccountEmail);
+
+            DeviceSettingsRequest settings = BuildDeviceSettingsRequest();
+            settings.CollectingNetwork = "Satellite";
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Put,
+                $"/Devices/{Name}/settings",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                settings);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        }
+
         private Task<HttpResponseMessage> CreateAccountAsync(
             string email,
             string password) => SendAsync(
@@ -222,6 +407,15 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
             "/Devices",
             HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
             BuildCreateDeviceRequest(name, email));
+
+        private Task<HttpResponseMessage> CreateDeviceAsync(
+            string name,
+            string email,
+            DeviceSettingsRequest settings) => SendAsync(
+                HttpMethod.Post,
+                "/Devices",
+                HoneygainGatherersOrchestratorFactory.GetAdministratorApiKey(),
+                BuildCreateDeviceRequest(name, email, settings));
 
         private async Task<HttpResponseMessage> SendAsync(
             HttpMethod method,
@@ -258,6 +452,25 @@ namespace HoneygainGatherersOrchestrator.IntegrationTests
         {
             Name = name,
             Email = email
+        };
+
+        private static CreateDeviceRequest BuildCreateDeviceRequest(
+            string name,
+            string email,
+            DeviceSettingsRequest settings) => new()
+        {
+            Name = name,
+            Email = email,
+            Settings = settings
+        };
+
+        private static DeviceSettingsRequest BuildDeviceSettingsRequest() => new()
+        {
+            RetryIntervalMinutes = RetryIntervalMinutes,
+            CollectingNetwork = CollectingNetwork,
+            BatteryLevelLimit = BatteryLevelLimit,
+            AllowCollectingOnMobileDataWhileRoaming = true,
+            WifiSsidBlacklist = [BlacklistedNetwork, OtherBlacklistedNetwork]
         };
 
         private static ChangeDeviceAccountRequest BuildChangeDeviceAccountRequest(string email) => new()

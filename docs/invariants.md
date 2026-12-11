@@ -12,5 +12,9 @@
 | Required settings non-blank | `ServiceCollectionExtensions.ValidateSettings` | Factory startup in integration tests |
 | Security headers valid and fresh | Nuci API header-validation + replay-protection middleware | Integration tests (`GivenMissingSecurityHeaders…`) |
 | JSON identifier names map `AccountIdentifier`↔`accountId` | `JsonPropertyName("accountId")` on DTOs; data objects use raw property names | Architecture tests |
+| Device settings are bounded | `DeviceSettings.Validate` (positive retry interval, battery limit `1`–`100`, non-blank SSID entries) | Unit tests |
+| Unspecified device settings use their defaults | `CreateDeviceRequest.Settings` is optional; `DeviceSettings` exposes the defaults | Unit/integration tests |
+| Device settings updates preserve unspecified settings | `DeviceService.ChangeDeviceSettings` (applies only the supplied values) | Unit/integration tests |
+| Records without settings resolve to the defaults | `DeviceSettingsDataObject` property initialisers | Data-model review |
 | Service methods are expression-bodied delegates | `ArchitectureTests.SourceFileConventionTests` | Architecture tests |
 | Nothing references `Api.*` from `Service.Mapping` | Architecture fitness tests | Architecture tests |

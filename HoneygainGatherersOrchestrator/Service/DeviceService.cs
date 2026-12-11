@@ -113,7 +113,8 @@ namespace HoneygainGatherersOrchestrator.Service
                 {
                     Id = Guid.NewGuid(),
                     Name = request.Name,
-                    AccountId = accountDataObject.Id
+                    AccountId = accountDataObject.Id,
+                    Settings = BuildSettings(request.Settings).ToDataObject()
                 };
 
                 deviceRepository.Add(deviceDataObject);
@@ -192,5 +193,162 @@ namespace HoneygainGatherersOrchestrator.Service
                 throw;
             }
         }
+
+        public GetDeviceSettingsResponse GetDeviceSettings(string name)
+        {
+            IEnumerable<LogInfo> logInfos =
+            [
+                new(MyLogInfoKey.DeviceName, name)
+            ];
+
+            logger.Info(
+                MyOperation.GetDeviceSettings,
+                OperationStatus.Started,
+                logInfos);
+
+            try
+            {
+                DeviceDataObject? deviceDataObject = deviceRepository
+                    .Find(device => device.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault();
+
+                if (deviceDataObject is null)
+                {
+                    throw new KeyNotFoundException($"No device named '{name}' exists.");
+                }
+
+                DeviceSettings settings = deviceDataObject.Settings.ToServiceModel();
+
+                logger.Info(
+                    MyOperation.GetDeviceSettings,
+                    OperationStatus.Success,
+                    logInfos.Append(new(MyLogInfoKey.DeviceId, deviceDataObject.Id)));
+
+                return BuildDeviceSettingsResponse(settings);
+            }
+            catch (Exception exception)
+            {
+                logger.Error(
+                    MyOperation.GetDeviceSettings,
+                    OperationStatus.Failure,
+                    exception,
+                    logInfos);
+
+                throw;
+            }
+        }
+
+        public void ChangeDeviceSettings(string name, DeviceSettingsRequest request)
+        {
+            IEnumerable<LogInfo> logInfos =
+            [
+                new(MyLogInfoKey.DeviceName, name)
+            ];
+
+            logger.Info(
+                MyOperation.ChangeDeviceSettings,
+                OperationStatus.Started,
+                logInfos);
+
+            try
+            {
+                DeviceDataObject? deviceDataObject = deviceRepository
+                    .Find(device => device.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault();
+
+                if (deviceDataObject is null)
+                {
+                    throw new KeyNotFoundException($"No device named '{name}' exists.");
+                }
+
+                DeviceSettings settings = deviceDataObject.Settings.ToServiceModel();
+
+                ApplySettings(request, settings);
+                settings.Validate();
+
+                deviceDataObject.Settings = settings.ToDataObject();
+
+                deviceRepository.Update(deviceDataObject);
+                deviceRepository.SaveChanges();
+
+                logger.Info(
+                    MyOperation.ChangeDeviceSettings,
+                    OperationStatus.Success,
+                    logInfos.Append(new(MyLogInfoKey.DeviceId, deviceDataObject.Id)));
+            }
+            catch (Exception exception)
+            {
+                logger.Error(
+                    MyOperation.ChangeDeviceSettings,
+                    OperationStatus.Failure,
+                    exception,
+                    logInfos);
+
+                throw;
+            }
+        }
+
+        private static DeviceSettings BuildSettings(DeviceSettingsRequest? request)
+        {
+            DeviceSettings settings = new();
+
+            if (request is not null)
+            {
+                ApplySettings(request, settings);
+            }
+
+            settings.Validate();
+
+            return settings;
+        }
+
+        private static void ApplySettings(DeviceSettingsRequest request, DeviceSettings settings)
+        {
+            if (request.RetryIntervalMinutes is not null)
+            {
+                settings.RetryIntervalMinutes = request.RetryIntervalMinutes.Value;
+            }
+
+            if (request.CollectingNetwork is not null)
+            {
+                settings.CollectingNetwork = ParseCollectingNetwork(request.CollectingNetwork);
+            }
+
+            if (request.BatteryLevelLimit is not null)
+            {
+                settings.BatteryLevelLimit = request.BatteryLevelLimit.Value;
+            }
+
+            if (request.AllowCollectingOnMobileDataWhileRoaming is not null)
+            {
+                settings.AllowCollectingOnMobileDataWhileRoaming = request.AllowCollectingOnMobileDataWhileRoaming.Value;
+            }
+
+            if (request.WifiSsidBlacklist is not null)
+            {
+                settings.WifiSsidBlacklist = request.WifiSsidBlacklist;
+            }
+        }
+
+        private static CollectingNetwork ParseCollectingNetwork(string value)
+        {
+            if (Enum.TryParse(value, true, out CollectingNetwork network) && Enum.IsDefined(network))
+            {
+                return network;
+            }
+
+            throw new ArgumentException(
+                $"The collecting network '{value}' is not supported.",
+                nameof(value));
+        }
+
+        private static GetDeviceSettingsResponse BuildDeviceSettingsResponse(DeviceSettings settings) => new()
+        {
+            RetryIntervalMinutes = settings.RetryIntervalMinutes,
+            CollectingNetwork = settings.CollectingNetwork.ToString(),
+            BatteryLevelLimit = settings.BatteryLevelLimit,
+            AllowCollectingOnMobileDataWhileRoaming = settings.AllowCollectingOnMobileDataWhileRoaming,
+            WifiSsidBlacklist = settings.WifiSsidBlacklist.ToList()
+        };
     }
 }

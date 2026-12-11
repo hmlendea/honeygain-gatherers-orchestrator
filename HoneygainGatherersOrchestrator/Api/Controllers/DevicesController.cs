@@ -56,5 +56,33 @@ namespace HoneygainGatherersOrchestrator.Api.Controllers
             [FromRoute] string name,
             [FromBody] ChangeDeviceAccountRequest request)
             => ProcessRequest(request, () => service.ChangeDeviceAccount(name, request), adminAuthorisation);
+
+        /// <summary>
+        /// Gets the collecting settings of a device.
+        /// </summary>
+        /// <param name="name">The device name.</param>
+        /// <returns>The action result.</returns>
+        [HttpGet("{name}/settings")]
+        public ActionResult GetSettings([FromRoute] string name)
+        {
+            GetDeviceSettingsRequest request = new()
+            {
+                Name = name
+            };
+
+            return ProcessRequest(request, () => service.GetDeviceSettings(name), userAuthorisation);
+        }
+
+        /// <summary>
+        /// Changes the collecting settings of an existing device.
+        /// </summary>
+        /// <param name="name">The device name.</param>
+        /// <param name="request">The request containing the new device settings.</param>
+        /// <returns>The action result.</returns>
+        [HttpPut("{name}/settings")]
+        public ActionResult PutSettings(
+            [FromRoute] string name,
+            [FromBody] DeviceSettingsRequest request)
+            => ProcessRequest(request, () => service.ChangeDeviceSettings(name, request), adminAuthorisation);
     }
 }

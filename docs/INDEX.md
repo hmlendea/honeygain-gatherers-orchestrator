@@ -2,7 +2,7 @@
 
 ## Repository summary
 
-**Honeygain-gatherers-orchestrator** is an authenticated ASP.NET Core REST API that stores HoneyGain account credentials (e-mail address plus password) and maintains the association between device names and those accounts. Each account and device is identified by a `Guid`. A device may be linked to only one account, while several devices may share the same account. State is persisted in local JSON files through NuciDAL, with no external database.
+**Honeygain-gatherers-orchestrator** is an authenticated ASP.NET Core REST API that stores HoneyGain account credentials (e-mail address plus password) and maintains the association between device names and those accounts. Each account and device is identified by a `Guid`. A device may be linked to only one account, while several devices may share the same account. Each device also carries collecting settings: retry interval, permitted networks, battery level limit, roaming permission, and a Wi-Fi SSID blacklist. State is persisted in local JSON files through NuciDAL, with no external database.
 
 The repository splits code into four projects:
 
@@ -76,6 +76,8 @@ The repository splits code into four projects:
 | [create-account.md](./flows/create-account.md) | Account creation flow |
 | [get-account-by-device.md](./flows/get-account-by-device.md) | Retrieve account by device name |
 | [change-device-account.md](./flows/change-device-account.md) | Device link change flow |
+| [get-device-settings.md](./flows/get-device-settings.md) | Retrieve device settings |
+| [change-device-settings.md](./flows/change-device-settings.md) | Device settings change flow |
 
 ## Navigation aids
 
@@ -88,6 +90,6 @@ The repository splits code into four projects:
 
 | Field | Value |
 |-------|-------|
-| Last reviewed | 2026-12-09 |
+| Last reviewed | 2026-12-11 |
 | Owner | hmlendea |
 | Coverage | Root documents (`ARCHITECTURE.md`, `SECURITY.md`, `ROADMAP.md`, `PRIVACY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `LICENSE`) plus generated `docs/` tree |

@@ -21,7 +21,8 @@ namespace HoneygainGatherersOrchestrator.Service.Mapping
         {
             Id = dataObject.Id,
             Name = dataObject.Name,
-            AccountId = dataObject.AccountId
+            AccountId = dataObject.AccountId,
+            Settings = dataObject.Settings.ToServiceModel()
         };
 
         /// <summary>
@@ -33,7 +34,8 @@ namespace HoneygainGatherersOrchestrator.Service.Mapping
         {
             Id = domainModel.Id,
             Name = domainModel.Name,
-            AccountId = domainModel.AccountId
+            AccountId = domainModel.AccountId,
+            Settings = domainModel.Settings.ToDataObject()
         };
 
         /// <summary>

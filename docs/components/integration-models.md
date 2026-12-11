@@ -5,23 +5,29 @@
 | Symbol | File | Fields |
 |--------|------|--------|
 | `AccountDataObject` | `DataAccess/DataObjects/AccountDataObject.cs` | `Id` (`Guid`), `Email` (`string`), `Password` (`string`) |
-| `DeviceDataObject` | `DataAccess/DataObjects/DeviceDataObject.cs` | `Id` (`Guid`), `Name` (`string`), `AccountId` (`Guid`) |
+| `DeviceDataObject` | `DataAccess/DataObjects/DeviceDataObject.cs` | `Id` (`Guid`), `Name` (`string`), `AccountId` (`Guid`), `Settings` (`DeviceSettingsDataObject`) |
+| `DeviceSettingsDataObject` | `DataAccess/DataObjects/DeviceSettingsDataObject.cs` | `RetryIntervalMinutes` (`int`), `CollectingNetwork` (`string`), `BatteryLevelLimit` (`int`), `AllowCollectingOnMobileDataWhileRoaming` (`bool`), `WifiSsidBlacklist` (`List<string>`) |
 
-Both inherit `NuciDAL.DataObjects.EntityBase<Guid>` so they can be stored through `IFileRepository<Guid, TDataObject>` / `JsonRepository<Guid, TDataObject>`.
+`AccountDataObject` and `DeviceDataObject` inherit `NuciDAL.DataObjects.EntityBase<Guid>` so they can be stored through `IFileRepository<Guid, TDataObject>` / `JsonRepository<Guid, TDataObject>`. `DeviceSettingsDataObject` is a nested value stored within `DeviceDataObject`.
 
 ## Domain models
 
 | Symbol | File | Fields |
 |--------|------|--------|
 | `Account` | `Service/Models/Account.cs` | `Id` (`Guid`), `Email` (`string`), `Password` (`string`) |
-| `Device` | `Service/Models/Device.cs` | `Id` (`Guid`), `Name` (`string`), `AccountId` (`Guid`) |
+| `Device` | `Service/Models/Device.cs` | `Id` (`Guid`), `Name` (`string`), `AccountId` (`Guid`), `Settings` (`DeviceSettings`) |
+| `DeviceSettings` | `Service/Models/DeviceSettings.cs` | `RetryIntervalMinutes` (`int`), `CollectingNetwork` (`CollectingNetwork`), `BatteryLevelLimit` (`int`), `AllowCollectingOnMobileDataWhileRoaming` (`bool`), `WifiSsidBlacklist` (`IList<string>`) |
+| `CollectingNetwork` | `Service/Models/CollectingNetwork.cs` | Enumeration: `Wifi`, `MobileData`, `Any` |
+
+`DeviceSettings` also exposes the default values (`DefaultRetryIntervalMinutes`, `DefaultCollectingNetwork`, `DefaultBatteryLevelLimit`, `DefaultAllowCollectingOnMobileDataWhileRoaming`), the accepted battery limit range, and a `Validate` method.
 
 ## Mapping
 
-Both mapping extensions live under `HoneygainGatherersOrchestrator.Service.Mapping`:
+The mapping extensions live under `HoneygainGatherersOrchestrator.Service.Mapping`:
 
 - `AccountMappingExtensions`: `ToServiceModel`, `ToDataObject`, `ToServiceModels`, `ToDataObjects`
 - `DeviceMappingExtensions`: `ToServiceModel`, `ToDataObject`, `ToServiceModels`, `ToDataObjects`
+- `DeviceSettingsMappingExtensions`: `ToServiceModel`, `ToDataObject`
 
 Each extension method takes a single source parameter (`this …`) and returns the target, with expression-bodied `new()` initialisers. Classes are `internal static`.
 
@@ -30,10 +36,13 @@ Each extension method takes a single source parameter (`this …`) and returns t
 | Symbol | File | JSON keys | Notes |
 |--------|------|-----------|-------|
 | `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` | `email`/`password` required; the identifier is generated server-side |
-| `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email` | `name`/`email` required; the device identifier is generated server-side |
+| `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email`, `settings` | `name`/`email` required; `settings` optional; the device identifier is generated server-side |
+| `DeviceSettingsRequest` | `Api/Requests/DeviceSettingsRequest.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` | Nested settings object for creation and body of the settings update; omitted values keep their stored or default values |
 | `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` | Identifies the target account by e-mail address |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` | — |
+| `GetDeviceSettingsRequest` | `Api/Requests/GetDeviceSettingsRequest.cs` | `name` | — |
 | `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password` | Returns linked account |
+| `GetDeviceSettingsResponse` | `Api/Responses/GetDeviceSettingsResponse.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` | Returns device settings |
 
 All transport types inherit NuciAPI base classes (`NuciApiRequest` / `NuciApiSuccessResponse`) and provide HMAC token support (`SignHMAC`, `HasValidHMAC`).
 
