@@ -18,5 +18,10 @@ namespace HoneygainGatherersOrchestrator.DataAccess.DataObjects
         /// Gets or sets the identifier of the account to which this device is linked.
         /// </summary>
         public Guid AccountId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the collecting settings of the device.
+        /// </summary>
+        public DeviceSettingsDataObject Settings { get; set; } = new();
     }
 }

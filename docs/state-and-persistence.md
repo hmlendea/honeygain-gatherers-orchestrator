@@ -25,6 +25,8 @@ NuciDAL repositories load the JSON file lazily, apply in-memory mutations, and p
 - `DeviceService.CreateDevice` generates an identifier, then calls `Add`, then `SaveChanges`.
 - `DeviceService.ChangeDeviceAccount` resolves the account by e-mail, then calls `Update` on an existing device, then `SaveChanges`.
 - `DeviceService.GetAccountByDevice` performs read-only `Find` and `Get`.
+- `DeviceService.GetDeviceSettings` performs a read-only `Find`.
+- `DeviceService.ChangeDeviceSettings` replaces the settings of an existing device, then calls `Update` and `SaveChanges`.
 
 ## Consistency
 

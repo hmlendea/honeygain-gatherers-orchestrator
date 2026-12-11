@@ -30,5 +30,15 @@ namespace HoneygainGatherersOrchestrator.Logging
         /// Operation for creating a device.
         /// </summary>
         public static Operation CreateDevice => new MyOperation(nameof(CreateDevice));
+
+        /// <summary>
+        /// Operation for getting the settings of a device.
+        /// </summary>
+        public static Operation GetDeviceSettings => new MyOperation(nameof(GetDeviceSettings));
+
+        /// <summary>
+        /// Operation for changing the settings of a device.
+        /// </summary>
+        public static Operation ChangeDeviceSettings => new MyOperation(nameof(ChangeDeviceSettings));
     }
 }

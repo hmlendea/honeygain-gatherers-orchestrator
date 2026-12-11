@@ -34,6 +34,16 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
 
         private static readonly string OtherAccountEmail = "solaire@example.org";
 
+        private static readonly int RetryIntervalMinutes = 15;
+
+        private static readonly string CollectingNetwork = "Wifi";
+
+        private static readonly int BatteryLevelLimit = 80;
+
+        private static readonly string BlacklistedNetwork = "HomeNetwork";
+
+        private static readonly string OtherBlacklistedNetwork = "CafeNetwork";
+
         private Mock<IFileRepository<Guid, AccountDataObject>> accountRepositoryMock;
         private Mock<IFileRepository<Guid, DeviceDataObject>> deviceRepositoryMock;
         private DeviceService deviceService;
@@ -197,6 +207,215 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
                 Times.Never);
         }
 
+        [Test]
+        public void GivenANewDeviceWithoutSettings_WhenCreatingIt_ThenTheDefaultSettingsAreStored()
+        {
+            SetupDevices();
+            SetupAccounts(BuildAccountDataObject(AccountIdentifier));
+
+            deviceService.CreateDevice(BuildCreateDeviceRequest(Name, AccountEmail));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                    device.Settings.RetryIntervalMinutes == 10 &&
+                    device.Settings.CollectingNetwork == "Any" &&
+                    device.Settings.BatteryLevelLimit == 50 &&
+                    !device.Settings.AllowCollectingOnMobileDataWhileRoaming &&
+                    device.Settings.WifiSsidBlacklist.Count == 0)),
+                Times.Once);
+        }
+
+        [Test]
+        public void GivenANewDeviceWithSettings_WhenCreatingIt_ThenTheProvidedSettingsAreStored()
+        {
+            SetupDevices();
+            SetupAccounts(BuildAccountDataObject(AccountIdentifier));
+
+            deviceService.CreateDevice(
+                BuildCreateDeviceRequest(Name, AccountEmail, BuildDeviceSettingsRequest()));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                    device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
+                    device.Settings.CollectingNetwork == CollectingNetwork &&
+                    device.Settings.BatteryLevelLimit == BatteryLevelLimit &&
+                    device.Settings.AllowCollectingOnMobileDataWhileRoaming &&
+                    device.Settings.WifiSsidBlacklist.SequenceEqual(
+                        new[] { BlacklistedNetwork, OtherBlacklistedNetwork }))),
+                Times.Once);
+        }
+
+        [Test]
+        public void GivenAnExistingDevice_WhenGettingItsSettings_ThenTheStoredSettingsAreReturned()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier, BuildDeviceSettingsDataObject()));
+
+            GetDeviceSettingsResponse response = deviceService.GetDeviceSettings(Name);
+
+            Assert.That(
+                response.RetryIntervalMinutes,
+                Is.EqualTo(RetryIntervalMinutes));
+            Assert.That(
+                response.CollectingNetwork,
+                Is.EqualTo(CollectingNetwork));
+            Assert.That(
+                response.BatteryLevelLimit,
+                Is.EqualTo(BatteryLevelLimit));
+            Assert.That(
+                response.AllowCollectingOnMobileDataWhileRoaming,
+                Is.True);
+            Assert.That(
+                response.WifiSsidBlacklist,
+                Is.EqualTo(new[] { BlacklistedNetwork, OtherBlacklistedNetwork }));
+        }
+
+        [Test]
+        public void GivenAMissingDevice_WhenGettingItsSettings_ThenAKeyNotFoundExceptionIsThrown()
+        {
+            SetupDevices();
+
+            Assert.Throws<KeyNotFoundException>(() => deviceService.GetDeviceSettings(Name));
+        }
+
+        [Test]
+        public void GivenAnExistingDevice_WhenChangingItsSettings_ThenTheStoredSettingsAreUpdated()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier));
+
+            deviceService.ChangeDeviceSettings(Name, BuildDeviceSettingsRequest());
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                    device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
+                    device.Settings.CollectingNetwork == CollectingNetwork &&
+                    device.Settings.BatteryLevelLimit == BatteryLevelLimit &&
+                    device.Settings.AllowCollectingOnMobileDataWhileRoaming &&
+                    device.Settings.WifiSsidBlacklist.SequenceEqual(
+                        new[] { BlacklistedNetwork, OtherBlacklistedNetwork }))),
+                Times.Once);
+            deviceRepositoryMock.Verify(
+                repository => repository.SaveChanges(),
+                Times.Once);
+        }
+
+        [Test]
+        public void GivenUnspecifiedSettings_WhenChangingTheSettings_ThenTheExistingSettingsArePreserved()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier, BuildDeviceSettingsDataObject()));
+
+            deviceService.ChangeDeviceSettings(Name, new DeviceSettingsRequest());
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                    device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
+                    device.Settings.CollectingNetwork == CollectingNetwork &&
+                    device.Settings.BatteryLevelLimit == BatteryLevelLimit &&
+                    device.Settings.AllowCollectingOnMobileDataWhileRoaming &&
+                    device.Settings.WifiSsidBlacklist.SequenceEqual(
+                        new[] { BlacklistedNetwork, OtherBlacklistedNetwork }))),
+                Times.Once);
+        }
+
+        [Test]
+        public void GivenSomeSettings_WhenChangingTheSettings_ThenOnlyTheProvidedSettingsAreUpdated()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier, BuildDeviceSettingsDataObject()));
+
+            DeviceSettingsRequest request = new()
+            {
+                BatteryLevelLimit = 30
+            };
+
+            deviceService.ChangeDeviceSettings(Name, request);
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                    device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
+                    device.Settings.CollectingNetwork == CollectingNetwork &&
+                    device.Settings.BatteryLevelLimit == 30 &&
+                    device.Settings.AllowCollectingOnMobileDataWhileRoaming &&
+                    device.Settings.WifiSsidBlacklist.SequenceEqual(
+                        new[] { BlacklistedNetwork, OtherBlacklistedNetwork }))),
+                Times.Once);
+        }
+
+        [Test]
+        public void GivenAMissingDevice_WhenChangingItsSettings_ThenAKeyNotFoundExceptionIsThrown()
+        {
+            SetupDevices();
+
+            DeviceSettingsRequest request = BuildDeviceSettingsRequest();
+
+            Assert.Throws<KeyNotFoundException>(() => deviceService.ChangeDeviceSettings(Name, request));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+            deviceRepositoryMock.Verify(
+                repository => repository.SaveChanges(),
+                Times.Never);
+        }
+
+        [Test]
+        public void GivenANonPositiveRetryInterval_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier));
+
+            DeviceSettingsRequest request = BuildDeviceSettingsRequest();
+            request.RetryIntervalMinutes = 0;
+
+            Assert.Throws<ArgumentException>(() => deviceService.ChangeDeviceSettings(Name, request));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+        }
+
+        [Test]
+        public void GivenABatteryLevelLimitOutsideTheAcceptedRange_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier));
+
+            DeviceSettingsRequest request = BuildDeviceSettingsRequest();
+            request.BatteryLevelLimit = 101;
+
+            Assert.Throws<ArgumentException>(() => deviceService.ChangeDeviceSettings(Name, request));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+        }
+
+        [Test]
+        public void GivenAnUnsupportedCollectingNetwork_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier));
+
+            DeviceSettingsRequest request = BuildDeviceSettingsRequest();
+            request.CollectingNetwork = "Satellite";
+
+            Assert.Throws<ArgumentException>(() => deviceService.ChangeDeviceSettings(Name, request));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+        }
+
+        [Test]
+        public void GivenABlankWifiSsid_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown()
+        {
+            SetupDevices(BuildDeviceDataObject(AccountIdentifier));
+
+            DeviceSettingsRequest request = BuildDeviceSettingsRequest();
+            request.WifiSsidBlacklist = ["HomeNetwork", " "];
+
+            Assert.Throws<ArgumentException>(() => deviceService.ChangeDeviceSettings(Name, request));
+
+            deviceRepositoryMock.Verify(
+                repository => repository.Update(It.IsAny<DeviceDataObject>()),
+                Times.Never);
+        }
+
         private void SetupAccounts(params AccountDataObject[] accounts)
             => accountRepositoryMock
                 .Setup(repository => repository.Find(It.IsAny<Func<AccountDataObject, bool>>()))
@@ -228,12 +447,50 @@ namespace HoneygainGatherersOrchestrator.UnitTests.Service
             AccountId = accountId
         };
 
+        private static DeviceDataObject BuildDeviceDataObject(
+            Guid accountId,
+            DeviceSettingsDataObject settings) => new()
+        {
+            Id = DeviceIdentifier,
+            Name = Name,
+            AccountId = accountId,
+            Settings = settings
+        };
+
+        private static DeviceSettingsDataObject BuildDeviceSettingsDataObject() => new()
+        {
+            RetryIntervalMinutes = RetryIntervalMinutes,
+            CollectingNetwork = CollectingNetwork,
+            BatteryLevelLimit = BatteryLevelLimit,
+            AllowCollectingOnMobileDataWhileRoaming = true,
+            WifiSsidBlacklist = [BlacklistedNetwork, OtherBlacklistedNetwork]
+        };
+
+        private static DeviceSettingsRequest BuildDeviceSettingsRequest() => new()
+        {
+            RetryIntervalMinutes = RetryIntervalMinutes,
+            CollectingNetwork = CollectingNetwork,
+            BatteryLevelLimit = BatteryLevelLimit,
+            AllowCollectingOnMobileDataWhileRoaming = true,
+            WifiSsidBlacklist = [BlacklistedNetwork, OtherBlacklistedNetwork]
+        };
+
         private static CreateDeviceRequest BuildCreateDeviceRequest(
             string name,
             string email) => new()
         {
             Name = name,
             Email = email
+        };
+
+        private static CreateDeviceRequest BuildCreateDeviceRequest(
+            string name,
+            string email,
+            DeviceSettingsRequest settings) => new()
+        {
+            Name = name,
+            Email = email,
+            Settings = settings
         };
 
         private static ChangeDeviceAccountRequest BuildChangeDeviceAccountRequest(string email) => new()

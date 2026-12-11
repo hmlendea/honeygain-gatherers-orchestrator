@@ -21,6 +21,7 @@ This document describes the current architecture of Honeygain Gatherers Orchestr
   - [Create an Account](#create-an-account)
   - [Read Accounts by Device Name](#read-accounts-by-device-name)
   - [Change the Account Linked to a Device](#change-the-account-linked-to-a-device)
+  - [Read and Change Device Settings](#read-and-change-device-settings)
 - [Cross-Cutting Concerns](#cross-cutting-concerns)
   - [Security and Privacy](#security-and-privacy)
   - [Error Handling](#error-handling)
@@ -37,7 +38,7 @@ This document describes the current architecture of Honeygain Gatherers Orchestr
 
 ## 🎯 Purpose
 
-Honeygain Gatherers Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, and reassigning a device to a different account. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
+Honeygain Gatherers Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts, together with each device's collecting settings. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, reassigning a device to a different account, and reading or changing device settings. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
 
 ## 🌐 System Context
 
@@ -51,17 +52,17 @@ flowchart LR
     AccountStore[("accounts.json")]
     DeviceStore[("devices.json")]
 
-    Administrator -->|"POST /Accounts, PUT /Devices/{name}/account"| API
-    Gatherer -->|"GET /Devices/{name}"| API
+    Administrator -->|"POST /Accounts, PUT /Devices/{name}/account, PUT /Devices/{name}/settings"| API
+    Gatherer -->|"GET /Devices/{name}, GET /Devices/{name}/settings"| API
     API -->|"read/write accounts"| AccountStore
-    API -->|"read/write device links"| DeviceStore
+    API -->|"read/write device links and settings"| DeviceStore
 ```
 
 The principal external boundaries are:
-- **Administrator or provisioning tool:** Sends account creation and device link change requests authorised with the administrator API key.
-- **Gatherer client:** Sends account retrieval requests authorised with the user API key.
+- **Administrator or provisioning tool:** Sends account creation, device link change, and device settings change requests authorised with the administrator API key.
+- **Gatherer client:** Sends account and device settings retrieval requests authorised with the user API key.
 - **Account store:** JSON file holding account records, owned by the API.
-- **Device store:** JSON file holding device link records, owned by the API.
+- **Device store:** JSON file holding device link records and device settings, owned by the API.
 
 ## 🏗️ Architectural Style
 
@@ -110,11 +111,12 @@ The principal runtime sequence is:
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
 | `AccountsController` | Create accounts | `IAccountService`, `SecuritySettings` | Per request |
-| `DevicesController` | Read accounts by device name and change device links | `IDeviceService`, `SecuritySettings` | Per request |
+| `DevicesController` | Read accounts by device name and read or change device links and settings | `IDeviceService`, `SecuritySettings` | Per request |
 | `AccountService` | Enforce account uniqueness and persist accounts | `IFileRepository<Guid, AccountDataObject>`, `ILogger` | Singleton |
-| `DeviceService` | Resolve and persist device links | `IFileRepository<Guid, AccountDataObject>`, `IFileRepository<Guid, DeviceDataObject>`, `ILogger` | Singleton |
+| `DeviceService` | Resolve and persist device links and collecting settings | `IFileRepository<Guid, AccountDataObject>`, `IFileRepository<Guid, DeviceDataObject>`, `ILogger` | Singleton |
 | `AccountMappingExtensions` | Translate account records | None | Static |
 | `DeviceMappingExtensions` | Translate device records | None | Static |
+| `DeviceSettingsMappingExtensions` | Translate device settings records | None | Static |
 
 ## 🗂️ Architectural Areas
 
@@ -195,7 +197,8 @@ flowchart LR
 | Data or Store | Owner | Representation and Storage | Lifecycle or Consistency |
 |---------------|-------|----------------------------|--------------------------|
 | `AccountDataObject` | `AccountService` | GUID identifier, e-mail, password; JSON file | Created through the API; updated in place by NuciDAL on save |
-| `DeviceDataObject` | `DeviceService` | GUID identifier, name, account identifier; JSON file | Created or updated through the API; a device references exactly one account |
+| `DeviceDataObject` | `DeviceService` | GUID identifier, name, account identifier, and a nested settings object (retry interval, collecting network, battery level limit, roaming policy, SSID blacklist); JSON file | Created or updated through the API; a device references exactly one account |
+| `DeviceSettingsDataObject` | `DeviceService` | Nested within `DeviceDataObject`; initialised with the default settings so records without settings resolve to them | Updated in place with the owning device |
 
 ## 🔌 Interfaces and Integrations
 
@@ -205,6 +208,8 @@ flowchart LR
 | `GET /Devices/{name}` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
 | `POST /Devices` | Inbound | JSON request and response | `DevicesController` | Duplicate device name or unknown account returns an error response |
 | `PUT /Devices/{name}/account` | Inbound | JSON request and response | `DevicesController` | Unknown device or account returns a not-found response |
+| `GET /Devices/{name}/settings` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
+| `PUT /Devices/{name}/settings` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response; invalid settings return a bad-request response |
 | NuciDAL JSON repository | Outbound | Local JSON files | `AccountService`, `DeviceService` | Repository exceptions propagate to the exception-handling middleware |
 
 ## 🔀 Key Processes
@@ -272,6 +277,27 @@ sequenceDiagram
 ```
 
 The link change updates the account of an existing device, so a device is never linked to more than one account. Devices are created separately through `POST /Devices`.
+
+### Read and Change Device Settings
+
+```mermaid
+sequenceDiagram
+    participant Caller as Caller
+    participant Controller as DevicesController
+    participant Service as DeviceService
+    participant DeviceRepo as Device repository
+    Caller->>Controller: GET or PUT /Devices/{name}/settings
+    Controller->>Controller: Authorise with user or administrator API key
+    Controller->>Service: GetDeviceSettings or ChangeDeviceSettings
+    Service->>DeviceRepo: Find by name
+    DeviceRepo-->>Service: Device or none
+    Service->>Service: Apply defaults and validate (on change)
+    Service->>DeviceRepo: Update and SaveChanges (on change)
+    Service-->>Controller: Settings response or completion
+    Controller-->>Caller: Success response
+```
+
+Reads use the user API key and changes use the administrator API key. A settings change applies only the supplied settings to an existing device, keeping the stored values of the remaining settings, and rejects invalid values. Settings are bounded by `DeviceSettings.Validate`: the retry interval must be positive, the battery level limit must be between `1` and `100`, and SSID blacklist entries must not be blank.
 
 ## 🧵 Cross-Cutting Concerns
 
@@ -360,6 +386,7 @@ dotnet test
 - **Local JSON persistence:** State is persisted in local files with no external database, so concurrency and scaling are limited to a single instance.
 - **Account confidentiality:** Accounts are stored in plain form in local files, so file access must be restricted.
 - **API key authentication only:** Requests are authenticated with shared API keys rather than per-user identities.
+- **Defaulted device settings:** Unspecified device settings are stored with default values (`10` minutes, `Any`, `50` percent, roaming denied), so a device is always fully configured.
 
 ## 🗺️ Source Map
 

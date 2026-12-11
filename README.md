@@ -54,6 +54,7 @@ Honeygain Gatherers Orchestrator is an authenticated ASP.NET Core API that store
 - Reassign a device to a different account, or link a previously unknown device to an account.
 - Enforce that a device is linked to exactly one account while several devices may share the same account.
 - Persist all accounts and device links in configurable local JSON stores without an external database.
+- Store per-device collecting settings: retry interval, permitted networks, battery level limit, roaming policy, and Wi-Fi SSID blacklist.
 
 ## 🎯 Use Cases
 
@@ -79,8 +80,10 @@ Use the HTTP or HTTPS URL emitted by ASP.NET Core. All request and response bodi
 | `POST` | `/Devices` | Administrator API key | Create a device |
 | `GET` | `/Devices/{name}` | User API key | Retrieve the account linked to a device |
 | `PUT` | `/Devices/{name}/account` | Administrator API key | Change the account linked to a device |
+| `GET` | `/Devices/{name}/settings` | User API key | Retrieve the collecting settings of a device |
+| `PUT` | `/Devices/{name}/settings` | Administrator API key | Change the collecting settings of a device |
 
-The `POST /Devices` route creates a device, while the `PUT` route updates the link of an existing device.
+The `POST /Devices` route creates a device, while the `PUT` routes update the link or the collecting settings of an existing device.
 
 ## 📦 Installation
 
@@ -135,6 +138,7 @@ For the detailed description of how the application handles privacy and personal
 |------|---------|---------|-----------|----------|
 | Account e-mail address and password | Authenticate gatherers against HoneyGain | Local JSON store | Until deleted by the operator | No |
 | Device name and account link | Resolve which accounts a device must use | Local JSON store | Until deleted by the operator | No |
+| Device collecting settings | Control when and over which networks the device collects | Local JSON store | Until deleted by the operator | No |
 
 ## 🛠️ Development
 
@@ -212,7 +216,7 @@ The repository is released through the GitHub Release workflow, which publishes 
 
 ## 🏗️ Architecture
 
-HoneygainGatherersOrchestrator separates the HTTP contract, the application services, and the JSON-file persistence layer, with mapping extensions translating between data objects and domain models.
+HoneygainGatherersOrchestrator separates the HTTP contract, the application services, and the JSON-file persistence layer, with mapping extensions translating between data objects and domain models and each device record carrying its collecting settings.
 
 See the [Architecture Documentation](./ARCHITECTURE.md) for the system context, principal components, runtime processes, ownership boundaries, dependencies, constraints, and extension points.
 

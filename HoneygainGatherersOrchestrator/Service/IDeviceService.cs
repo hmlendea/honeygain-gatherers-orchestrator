@@ -27,5 +27,19 @@ namespace HoneygainGatherersOrchestrator.Service
         /// <param name="name">The device name.</param>
         /// <param name="request">The request containing the new account e-mail address.</param>
         void ChangeDeviceAccount(string name, ChangeDeviceAccountRequest request);
+
+        /// <summary>
+        /// Gets the settings of a device.
+        /// </summary>
+        /// <param name="name">The device name.</param>
+        /// <returns>The settings of the device.</returns>
+        GetDeviceSettingsResponse GetDeviceSettings(string name);
+
+        /// <summary>
+        /// Changes the settings of an existing device.
+        /// </summary>
+        /// <param name="name">The device name.</param>
+        /// <param name="request">The request containing the new device settings.</param>
+        void ChangeDeviceSettings(string name, DeviceSettingsRequest request);
     }
 }

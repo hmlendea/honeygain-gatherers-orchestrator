@@ -10,33 +10,58 @@
 
 ## Unit tests
 
-`AccountServiceTests` (2 tests):
+`AccountServiceTests` (1 test):
 
-- `GivenANewAccount_WhenAddingAccount_ThenTheAccountIsStored`
-- `GivenAnExistingAccount_WhenAddingAccount_ThenAnArgumentExceptionIsThrown`
+- `GivenANewAccount_WhenAddingAccount_ThenTheAccountIsStoredWithAServerGeneratedIdentifier`
 
-`DeviceServiceTests` (6 tests):
+`DeviceServiceTests` (20 tests):
 
 - `GivenAnExistingDevice_WhenGettingAccountsByDevice_ThenTheLinkedAccountsAreReturned`
 - `GivenAMissingDevice_WhenGettingAccountsByDevice_ThenAKeyNotFoundExceptionIsThrown`
-- `GivenAnExistingDevice_WhenChangingDeviceAccount_ThenTheLinkIsUpdated`
-- `GivenAMissingDevice_WhenChangingDeviceAccount_ThenANewLinkIsCreated`
-- `GivenAMissingAccount_WhenChangingDeviceAccount_ThenAKeyNotFoundExceptionIsThrown`
-- `GivenAMissingDeviceAndAccount_WhenChangingDeviceAccount_ThenNothingIsCreated`
+- `GivenANewDevice_WhenCreatingIt_ThenTheDeviceIsStoredWithAServerGeneratedIdentifier`
+- `GivenAnExistingDevice_WhenCreatingIt_ThenAnArgumentExceptionIsThrown`
+- `GivenAMissingAccount_WhenCreatingADevice_ThenAKeyNotFoundExceptionIsThrown`
+- `GivenAnExistingDevice_WhenChangingDeviceAccountByEmail_ThenTheLinkIsUpdated`
+- `GivenAMissingDevice_WhenChangingDeviceAccountByEmail_ThenAKeyNotFoundExceptionIsThrown`
+- `GivenAMissingAccount_WhenChangingDeviceAccountByEmail_ThenAKeyNotFoundExceptionIsThrown`
+- `GivenANewDeviceWithoutSettings_WhenCreatingIt_ThenTheDefaultSettingsAreStored`
+- `GivenANewDeviceWithSettings_WhenCreatingIt_ThenTheProvidedSettingsAreStored`
+- `GivenAnExistingDevice_WhenGettingItsSettings_ThenTheStoredSettingsAreReturned`
+- `GivenAMissingDevice_WhenGettingItsSettings_ThenAKeyNotFoundExceptionIsThrown`
+- `GivenAnExistingDevice_WhenChangingItsSettings_ThenTheStoredSettingsAreUpdated`
+- `GivenUnspecifiedSettings_WhenChangingTheSettings_ThenTheExistingSettingsArePreserved`
+- `GivenSomeSettings_WhenChangingTheSettings_ThenOnlyTheProvidedSettingsAreUpdated`
+- `GivenAMissingDevice_WhenChangingItsSettings_ThenAKeyNotFoundExceptionIsThrown`
+- `GivenANonPositiveRetryInterval_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown`
+- `GivenABatteryLevelLimitOutsideTheAcceptedRange_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown`
+- `GivenAnUnsupportedCollectingNetwork_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown`
+- `GivenABlankWifiSsid_WhenChangingTheSettings_ThenAnArgumentExceptionIsThrown`
 
 Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are deterministic, offline, and platform-independent.
 
 ## Integration tests
 
-`ApiTests` (7 tests), each isolates a fresh `HoneygainGatherersOrchestratorFactory` with a temporary data directory:
+`ApiTests` (19 tests), each isolates a fresh `HoneygainGatherersOrchestratorFactory` with a temporary data directory:
 
 - `GivenANewAccount_WhenCreatingIt_ThenTheRequestSucceeds`
 - `GivenAAccountLinkedToADevice_WhenGettingByName_ThenTheAccountsAreReturned`
 - `GivenADeviceLinkedToAAccount_WhenChangingTheLink_ThenTheAccountsReflectTheNewLink`
 - `GivenAMissingDevice_WhenGettingByName_ThenTheRequestIsNotFound`
+- `GivenAMissingDevice_WhenChangingTheDeviceLink_ThenTheRequestIsNotFound`
 - `GivenAMissingAccount_WhenChangingTheDeviceLink_ThenTheRequestIsNotFound`
+- `GivenANewDevice_WhenCreatingIt_ThenTheRequestSucceeds`
+- `GivenAnExistingDevice_WhenCreatingItAgain_ThenTheRequestIsRejected`
 - `GivenAnIncorrectApiKey_WhenCreatingAAccount_ThenTheRequestIsRejected`
 - `GivenMissingSecurityHeaders_WhenCreatingAAccount_ThenTheRequestIsRejected`
+- `GivenANewDeviceWithoutSettings_WhenGettingItsSettings_ThenTheDefaultSettingsAreReturned`
+- `GivenANewDeviceWithSettings_WhenGettingItsSettings_ThenTheProvidedSettingsAreReturned`
+- `GivenAnExistingDevice_WhenChangingItsSettings_ThenTheSettingsReflectTheRequest`
+- `GivenAMissingDevice_WhenGettingItsSettings_ThenTheRequestIsNotFound`
+- `GivenAMissingDevice_WhenChangingItsSettings_ThenTheRequestIsNotFound`
+- `GivenTheUserApiKey_WhenChangingTheSettings_ThenTheRequestIsRejected`
+- `GivenANonPositiveRetryInterval_WhenChangingTheSettings_ThenTheRequestIsRejected`
+- `GivenABatteryLevelLimitOutsideTheAcceptedRange_WhenChangingTheSettings_ThenTheRequestIsRejected`
+- `GivenAnUnsupportedCollectingNetwork_WhenChangingTheSettings_ThenTheRequestIsRejected`
 
 `HoneygainGatherersOrchestratorFactory` overrides configuration with in-memory settings (`securitySettings`, `dataStoreSettings`, `nuciLoggerSettings`) and a temporary directory, and deletes that directory on dispose. Requests carry `X-Client-ID`, `X-Request-ID`, `X-Timestamp`, and `X-Forwarded-For`.
 
