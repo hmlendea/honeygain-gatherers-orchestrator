@@ -83,6 +83,6 @@ namespace HoneyGain.Orchestrator.Api.Controllers
         public ActionResult PutSettings(
             [FromRoute] string name,
             [FromBody] DeviceSettingsRequest request)
-            => ProcessRequest(request, () => service.ChangeDeviceSettings(name, request), adminAuthorisation);
+            => ProcessRequest(request, () => service.ChangeDeviceSettings(name, request), userAuthorisation);
     }
 }

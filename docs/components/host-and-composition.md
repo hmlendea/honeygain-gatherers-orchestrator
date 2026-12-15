@@ -28,7 +28,7 @@ API controllers (`HoneyGain.Orchestrator.Api.Controllers`) depend on service int
 | Controller | Route | Methods | Auth key |
 |------------|-------|---------|----------|
 | `AccountsController` | `/Accounts` | `POST` | Administrator |
-| `DevicesController` | `/Devices` | `POST`, `GET {name}`, `PUT {name}/account` | Administrator / User / Administrator |
+| `DevicesController` | `/Devices` | `POST`, `GET {name}`, `PUT {name}/account`, `GET {name}/settings`, `PUT {name}/settings` | Administrator / User / Administrator / User / User |
 
 Each controller action uses `NuciApiController.ProcessRequest(request, func, authorisation)`, which validates the request, authorises the API key, extracts the HMAC token header, runs the action, and returns `Ok`.
 

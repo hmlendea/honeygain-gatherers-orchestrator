@@ -2,29 +2,29 @@
 
 ```mermaid
 sequenceDiagram
-    participant Admin
+    participant Client
     participant Controller as DevicesController
     participant Service as DeviceService
     participant Settings as DeviceSettings
     participant DeviceRepo as Device repository
 
-    Admin->>Controller: PUT /Devices/{name}/settings (admin key)
-    Controller->>Controller: ProcessRequest → authorise admin key
+    Client->>Controller: PUT /Devices/{name}/settings (user API key)
+    Controller->>Controller: ProcessRequest → authorise user key
     Controller->>Service: ChangeDeviceSettings(name, request)
     Service->>DeviceRepo: Find(name equalsIgnoreCase)
     alt Device missing
         Service-->>Controller: KeyNotFoundException
-        Controller-->>Admin: 404 NotFound
+        Controller-->>Client: 404 NotFound
     else Device exists
         Service->>Settings: Merge request values, then Validate()
         alt Invalid settings
             Settings-->>Service: ArgumentException
             Service-->>Controller: ArgumentException
-            Controller-->>Admin: 400 BadRequest
+            Controller-->>Client: 400 BadRequest
         else Valid settings
             Service->>DeviceRepo: Update(existing → Settings)
             Service->>DeviceRepo: SaveChanges()
-            Controller-->>Admin: 200 OK
+            Controller-->>Client: 200 OK
         end
     end
 ```

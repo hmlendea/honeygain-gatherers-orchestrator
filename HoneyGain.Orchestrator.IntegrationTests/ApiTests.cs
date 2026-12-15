@@ -292,7 +292,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage changeResponse = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{Name}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 BuildDeviceSettingsRequest());
 
             Assert.That(changeResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -333,14 +333,14 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{Name}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 BuildDeviceSettingsRequest());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }
 
         [Test]
-        public async Task GivenTheUserApiKey_WhenChangingTheSettings_ThenTheRequestIsRejected()
+        public async Task GivenTheAdministratorApiKey_WhenChangingTheSettings_ThenTheRequestIsRejected()
         {
             await CreateAccountAsync(AccountEmail, AccountPassword);
             await CreateDeviceAsync(Name, AccountEmail);
@@ -348,7 +348,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{Name}/settings",
-                HoneyGainOrchestratorFactory.GetUserApiKey(),
+                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
                 BuildDeviceSettingsRequest());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
@@ -366,7 +366,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{Name}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 settings);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -384,7 +384,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{Name}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 settings);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -402,7 +402,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{Name}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 settings);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
