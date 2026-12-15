@@ -46,11 +46,49 @@ Creates an account with a server-generated GUID identifier, the supplied e-mail,
 
 - [create-account.md](../flows/create-account.md)
 
+## GetNextPot (GET /Accounts/next-pot)
+
+### Authentication/authorisation
+
+Nuci API key via `NuciApiAuthorisation.ApiKey(<userApiKey>)`.
+
+### Request
+
+No path, query, or body parameters.
+
+Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
+
+### Response
+
+**200 OK** — next account to open the pot for:
+```json
+{
+  "accountId": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+  "email": "ilarion.pintilie@nucilandia.ro",
+  "password": "P@ssw0rd!",
+  "potLastOpenedAt": "2023-02-14T00:00:00Z"
+}
+```
+
+### Error scenarios
+
+| Condition | Exception | Status |
+|-----------|-----------|--------|
+| No account, or every account already had its pot opened today | `KeyNotFoundException` | 404 |
+
+### Behaviour summary
+
+Selects, without mutating state, one account among those whose pot was not opened during the current UTC day; accounts whose pot last-opened timestamp is `null` are always eligible. The selected account is chosen at random with `Random.Shared`, so consecutive calls may return different accounts. The caller records the opening afterwards through `PUT /Accounts/{email}/pot-last-opened-at`. Logs `GetNextPot` as started/success/failure through NuciLog with the `AccountId` structured field (password never logged).
+
+### Flow references
+
+- [get-next-pot.md](../flows/get-next-pot.md)
+
 ## PutPotLastOpenedAt (PUT /Accounts/{email}/pot-last-opened-at)
 
 ### Authentication/authorisation
 
-Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`.
+Nuci API key via `NuciApiAuthorisation.ApiKey(<userApiKey>)`.
 
 ### Request
 

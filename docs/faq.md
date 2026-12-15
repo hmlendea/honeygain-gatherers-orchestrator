@@ -32,6 +32,10 @@ Routing uses `[Route("[controller]")]` (`/Accounts`, `/Devices`). There is no `/
 
 Local JSON files at the configured `accountStorePath` and `deviceStorePath` (defaults `Data/accounts.json`, `Data/devices.json`). See [state-and-persistence.md](./state-and-persistence.md).
 
+## How is the next pot account selected?
+
+`GET /Accounts/next-pot` excludes every account whose pot was opened during the current UTC day, then selects one of the remaining accounts at random. When no account remains, it returns `404 NotFound`.
+
 ## How do I rotate API keys?
 
 Update the environment/config value and restart the process; old keys stop working immediately.

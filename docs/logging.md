@@ -23,6 +23,7 @@ Defined in `HoneyGain.Orchestrator.Logging.MyOperation`:
 - `CreateDevice`
 - `GetDeviceSettings`
 - `ChangeDeviceSettings`
+- `GetNextPot`
 - `UpdatePotLastOpenedAt`
 
 Every service call logs `OperationStatus.Started`, `OperationStatus.Success`, or `OperationStatus.Failure` with the relevant operation.

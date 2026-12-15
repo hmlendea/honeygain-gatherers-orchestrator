@@ -30,6 +30,9 @@ namespace HoneyGain.Orchestrator.IntegrationTests
         private static DateTimeOffset NewPotLastOpenedAt =>
             DateTimeOffset.Parse("2020-05-21T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
 
+        private static DateTimeOffset PotOpenedToday =>
+            new(DateTime.UtcNow.Date.AddHours(1), TimeSpan.Zero);
+
         private static string OtherAccountEmail => "solaire@example.org";
 
         private static string OtherAccountPassword => "Silver56";
@@ -414,7 +417,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage updateResponse = await SendAsync(
                 HttpMethod.Put,
                 $"/Accounts/{AccountEmail}/pot-last-opened-at",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 BuildUpdatePotLastOpenedAtRequest());
 
             Assert.That(updateResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -437,14 +440,14 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Accounts/{AccountEmail}/pot-last-opened-at",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 BuildUpdatePotLastOpenedAtRequest());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }
 
         [Test]
-        public async Task GivenTheUserApiKey_WhenUpdatingThePotLastOpenedAt_ThenTheRequestIsRejected()
+        public async Task GivenTheAdministratorApiKey_WhenUpdatingThePotLastOpenedAt_ThenTheRequestIsRejected()
         {
             await CreateAccountAsync(AccountEmail, AccountPassword);
             await CreateDeviceAsync(Name, AccountEmail);
@@ -452,11 +455,77 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Accounts/{AccountEmail}/pot-last-opened-at",
-                HoneyGainOrchestratorFactory.GetUserApiKey(),
+                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
                 BuildUpdatePotLastOpenedAtRequest());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
         }
+
+        [Test]
+        public async Task GivenAnAccountWhosePotWasNotOpenedToday_WhenGettingTheNextPot_ThenTheAccountIsReturned()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await SendAsync(
+                HttpMethod.Put,
+                $"/Accounts/{AccountEmail}/pot-last-opened-at",
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
+                BuildUpdatePotLastOpenedAtRequest());
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Get,
+                "/Accounts/next-pot",
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
+                null);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            GetNextPotResponse responseBody =
+                await DeserialiseResponseAsync<GetNextPotResponse>(response);
+
+            Assert.That(responseBody.AccountId, Is.Not.EqualTo(Guid.Empty));
+            Assert.That(responseBody.Email, Is.EqualTo(AccountEmail));
+            Assert.That(responseBody.Password, Is.EqualTo(AccountPassword));
+            Assert.That(responseBody.PotLastOpenedAt, Is.EqualTo(NewPotLastOpenedAt));
+        }
+
+        [Test]
+        public async Task GivenAllAccountsHavingTheirPotOpenedToday_WhenGettingTheNextPot_ThenTheRequestIsNotFound()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await CreateAccountAsync(OtherAccountEmail, OtherAccountPassword);
+            await SetPotLastOpenedAtAsync(AccountEmail, PotOpenedToday);
+            await SetPotLastOpenedAtAsync(OtherAccountEmail, PotOpenedToday);
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Get,
+                "/Accounts/next-pot",
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
+                null);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        }
+
+        [Test]
+        public async Task GivenTheAdministratorApiKey_WhenGettingTheNextPot_ThenTheRequestIsRejected()
+        {
+            await CreateAccountAsync(AccountEmail, AccountPassword);
+
+            HttpResponseMessage response = await SendAsync(
+                HttpMethod.Get,
+                "/Accounts/next-pot",
+                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                null);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+
+        private Task<HttpResponseMessage> SetPotLastOpenedAtAsync(
+            string email,
+            DateTimeOffset? potLastOpenedAt) => SendAsync(
+                HttpMethod.Put,
+                $"/Accounts/{email}/pot-last-opened-at",
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
+                BuildUpdatePotLastOpenedAtRequest(potLastOpenedAt));
 
         private Task<HttpResponseMessage> CreateAccountAsync(
             string email,
@@ -555,6 +624,12 @@ namespace HoneyGain.Orchestrator.IntegrationTests
         private static UpdatePotLastOpenedAtRequest BuildUpdatePotLastOpenedAtRequest() => new()
         {
             PotLastOpenedAt = NewPotLastOpenedAt
+        };
+
+        private static UpdatePotLastOpenedAtRequest BuildUpdatePotLastOpenedAtRequest(
+            DateTimeOffset? potLastOpenedAt) => new()
+        {
+            PotLastOpenedAt = potLastOpenedAt
         };
 
         private static StringContent CreateJsonContent(object value) => new(

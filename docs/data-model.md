@@ -69,7 +69,7 @@ erDiagram
 |-------|------|-----------|
 | Persistence | `AccountDataObject`, `DeviceDataObject`, `DeviceSettingsDataObject` | `HoneyGain.Orchestrator.DataAccess.DataObjects` |
 | Domain | `Account`, `Device`, `DeviceSettings`, `CollectingNetwork` | `HoneyGain.Orchestrator.Service.Models` |
-| Transport | `AddAccountRequest`, `ChangeDeviceAccountRequest`, `UpdatePotLastOpenedAtRequest`, `DeviceSettingsRequest`, `GetAccountByDeviceResponse`, `GetDeviceSettingsResponse` | `HoneyGain.Orchestrator.Api.*` |
+| Transport | `AddAccountRequest`, `ChangeDeviceAccountRequest`, `UpdatePotLastOpenedAtRequest`, `DeviceSettingsRequest`, `GetNextPotRequest`, `GetAccountByDeviceResponse`, `GetDeviceSettingsResponse`, `GetNextPotResponse` | `HoneyGain.Orchestrator.Api.*` |
 
 Mapping between persistence and domain is done exclusively through `AccountMappingExtensions`, `DeviceMappingExtensions`, and `DeviceSettingsMappingExtensions` (`ToServiceModel`, `ToDataObject`, and plural variants).
 

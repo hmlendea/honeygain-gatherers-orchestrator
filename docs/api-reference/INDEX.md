@@ -8,7 +8,8 @@
 | POST | `/Devices` | `DevicesController` | `Post` | Administrator API key |
 | GET | `/Devices/{name}` | `DevicesController` | `Get` | User API key |
 | PUT | `/Devices/{name}/account` | `DevicesController` | `PutAccount` | Administrator API key |
-| PUT | `/Accounts/{email}/pot-last-opened-at` | `AccountsController` | `PutPotLastOpenedAt` | Administrator API key |
+| PUT | `/Accounts/{email}/pot-last-opened-at` | `AccountsController` | `PutPotLastOpenedAt` | User API key |
+| GET | `/Accounts/next-pot` | `AccountsController` | `GetNextPot` | User API key |
 | GET | `/Devices/{name}/settings` | `DevicesController` | `GetSettings` | User API key |
 | PUT | `/Devices/{name}/settings` | `DevicesController` | `PutSettings` | Administrator API key |
 
@@ -36,6 +37,7 @@ No versioning is applied to route paths or responses.
 - [flows/create-account.md](../flows/create-account.md)
 - [flows/get-account-by-device.md](../flows/get-account-by-device.md)
 - [flows/change-device-account.md](../flows/change-device-account.md)
+- [flows/get-next-pot.md](../flows/get-next-pot.md)
 - [flows/update-pot-last-opened-at.md](../flows/update-pot-last-opened-at.md)
 - [flows/get-device-settings.md](../flows/get-device-settings.md)
 - [flows/change-device-settings.md](../flows/change-device-settings.md)

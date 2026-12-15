@@ -53,6 +53,7 @@ HoneyGain Orchestrator is an authenticated ASP.NET Core API that stores HoneyGai
 - Retrieve the accounts linked to a device by its name.
 - Reassign a device to a different account, or link a previously unknown device to an account.
 - Record when the pot of an account was last opened.
+- Select the next account to open the pot for, among the accounts whose pot was not opened today.
 - Enforce that a device is linked to exactly one account while several devices may share the same account.
 - Persist all accounts and device links in configurable local JSON stores without an external database.
 - Store per-device collecting settings: retry interval, permitted networks, battery level limit, roaming policy, and Wi-Fi SSID blacklist.
@@ -63,6 +64,7 @@ HoneyGain Orchestrator is an authenticated ASP.NET Core API that stores HoneyGai
 - **Account rotation:** Reassign a device to another account without renaming the device.
 - **Read-only clients:** Let authorised collector clients fetch the accounts linked to a named device.
 - **Pot tracking:** Record when an account's pot was last opened so scheduling can avoid opening it again too soon.
+- **Pot rotation:** Retrieve a random account whose pot was not opened today, so each account is served once per day.
 
 ## 🚀 Usage
 
@@ -82,7 +84,8 @@ Use the HTTP or HTTPS URL emitted by ASP.NET Core. All request and response bodi
 | `POST` | `/Devices` | Administrator API key | Create a device |
 | `GET` | `/Devices/{name}` | User API key | Retrieve the account linked to a device |
 | `PUT` | `/Devices/{name}/account` | Administrator API key | Change the account linked to a device |
-| `PUT` | `/Accounts/{email}/pot-last-opened-at` | Administrator API key | Record when the pot of an account was last opened |
+| `PUT` | `/Accounts/{email}/pot-last-opened-at` | User API key | Record when the pot of an account was last opened |
+| `GET` | `/Accounts/next-pot` | User API key | Select the next account whose pot should be opened |
 | `GET` | `/Devices/{name}/settings` | User API key | Retrieve the collecting settings of a device |
 | `PUT` | `/Devices/{name}/settings` | Administrator API key | Change the collecting settings of a device |
 

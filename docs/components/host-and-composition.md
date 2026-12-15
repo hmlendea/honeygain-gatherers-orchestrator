@@ -60,5 +60,7 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 | `UpdatePotLastOpenedAtRequest` | `Api/Requests/UpdatePotLastOpenedAtRequest.cs` | `potLastOpenedAt` |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` |
 | `GetDeviceSettingsRequest` | `Api/Requests/GetDeviceSettingsRequest.cs` | `name` |
+| `GetNextPotRequest` | `Api/Requests/GetNextPotRequest.cs` | — |
 | `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password`, `potLastOpenedAt` |
 | `GetDeviceSettingsResponse` | `Api/Responses/GetDeviceSettingsResponse.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` |
+| `GetNextPotResponse` | `Api/Responses/GetNextPotResponse.cs` | `accountId`, `email`, `password`, `potLastOpenedAt` |

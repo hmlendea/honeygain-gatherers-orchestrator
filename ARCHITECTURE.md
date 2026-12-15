@@ -22,6 +22,7 @@ This document describes the current architecture of HoneyGain Orchestrator, an a
   - [Read Accounts by Device Name](#read-accounts-by-device-name)
   - [Change the Account Linked to a Device](#change-the-account-linked-to-a-device)
   - [Update the Pot Last-Opened Timestamp](#update-the-pot-last-opened-timestamp)
+  - [Select the Next Account for the Pot](#select-the-next-account-for-the-pot)
   - [Read and Change Device Settings](#read-and-change-device-settings)
 - [Cross-Cutting Concerns](#cross-cutting-concerns)
   - [Security and Privacy](#security-and-privacy)
@@ -39,7 +40,7 @@ This document describes the current architecture of HoneyGain Orchestrator, an a
 
 ## 🎯 Purpose
 
-HoneyGain Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts, together with each device's collecting settings and each account's pot last-opened timestamp. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, reassigning a device to a different account, updating the pot last-opened timestamp, and reading or changing device settings. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
+HoneyGain Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts, together with each device's collecting settings and each account's pot last-opened timestamp. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, reassigning a device to a different account, selecting the next account whose pot should be opened, updating the pot last-opened timestamp, and reading or changing device settings. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
 
 ## 🌐 System Context
 
@@ -53,15 +54,15 @@ flowchart LR
     AccountStore[("accounts.json")]
     DeviceStore[("devices.json")]
 
-    Administrator -->|"POST /Accounts, PUT /Accounts/{email}/pot-last-opened-at, PUT /Devices/{name}/account, PUT /Devices/{name}/settings"| API
-    Collector -->|"GET /Devices/{name}, GET /Devices/{name}/settings"| API
+    Administrator -->|"POST /Accounts, PUT /Devices/{name}/account, PUT /Devices/{name}/settings"| API
+    Collector -->|"GET /Accounts/next-pot, PUT /Accounts/{email}/pot-last-opened-at, GET /Devices/{name}, GET /Devices/{name}/settings"| API
     API -->|"read/write accounts"| AccountStore
     API -->|"read/write device links and settings"| DeviceStore
 ```
 
 The principal external boundaries are:
-- **Administrator or provisioning tool:** Sends account creation, device link change, pot last-opened timestamp update, and device settings change requests authorised with the administrator API key.
-- **Collector client:** Sends account and device settings retrieval requests authorised with the user API key.
+- **Administrator or provisioning tool:** Sends account creation, device link change, and device settings change requests authorised with the administrator API key.
+- **Collector client:** Sends next-pot selection, pot last-opened timestamp update, account retrieval, and device settings retrieval requests authorised with the user API key.
 - **Account store:** JSON file holding account records, owned by the API.
 - **Device store:** JSON file holding device link records and device settings, owned by the API.
 
@@ -111,9 +112,9 @@ The principal runtime sequence is:
 
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
-| `AccountsController` | Create accounts and update pot last-opened timestamps | `IAccountService`, `SecuritySettings` | Per request |
+| `AccountsController` | Create accounts, select the next account for the pot, and update pot last-opened timestamps | `IAccountService`, `SecuritySettings` | Per request |
 | `DevicesController` | Read accounts by device name and read or change device links and settings | `IDeviceService`, `SecuritySettings` | Per request |
-| `AccountService` | Enforce account uniqueness and persist accounts | `IFileRepository<Guid, AccountDataObject>`, `ILogger` | Singleton |
+| `AccountService` | Enforce account uniqueness, persist accounts, and select the next pot account | `IFileRepository<Guid, AccountDataObject>`, `TimeProvider`, `ILogger` | Singleton |
 | `DeviceService` | Resolve and persist device links and collecting settings | `IFileRepository<Guid, AccountDataObject>`, `IFileRepository<Guid, DeviceDataObject>`, `ILogger` | Singleton |
 | `AccountMappingExtensions` | Translate account records | None | Static |
 | `DeviceMappingExtensions` | Translate device records | None | Static |
@@ -210,6 +211,7 @@ flowchart LR
 | `POST /Devices` | Inbound | JSON request and response | `DevicesController` | Duplicate device name or unknown account returns an error response |
 | `PUT /Devices/{name}/account` | Inbound | JSON request and response | `DevicesController` | Unknown device or account returns a not-found response |
 | `PUT /Accounts/{email}/pot-last-opened-at` | Inbound | JSON request and response | `AccountsController` | Unknown account returns a not-found response |
+| `GET /Accounts/next-pot` | Inbound | JSON request and response | `AccountsController` | No eligible account returns a not-found response |
 | `GET /Devices/{name}/settings` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
 | `PUT /Devices/{name}/settings` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response; invalid settings return a bad-request response |
 | NuciDAL JSON repository | Outbound | Local JSON files | `AccountService`, `DeviceService` | Repository exceptions propagate to the exception-handling middleware |
@@ -284,21 +286,44 @@ The link change updates the account of an existing device, so a device is never 
 
 ```mermaid
 sequenceDiagram
-    participant Admin as Administrator
+    participant Collector as Collector client
     participant Controller as AccountsController
     participant Service as AccountService
     participant AccountRepo as Account repository
-    Admin->>Controller: PUT /Accounts/{email}/pot-last-opened-at
-    Controller->>Controller: Authorise with administrator API key
+    Collector->>Controller: PUT /Accounts/{email}/pot-last-opened-at
+    Controller->>Controller: Authorise with user API key
     Controller->>Service: UpdatePotLastOpenedAt(email, request)
     Service->>AccountRepo: Find by e-mail
     AccountRepo-->>Service: Account or none
     Service->>AccountRepo: Update and SaveChanges
     Service-->>Controller: Completion
-    Controller-->>Admin: Response
+    Controller-->>Collector: Response
 ```
 
 The pot belongs to the account, so devices linked to that account observe the same timestamp. The timestamp may be cleared by supplying `null` or omitting it.
+
+### Select the Next Account for the Pot
+
+```mermaid
+sequenceDiagram
+    participant Collector as Collector client
+    participant Controller as AccountsController
+    participant Service as AccountService
+    participant Time as TimeProvider
+    participant AccountRepo as Account repository
+    Collector->>Controller: GET /Accounts/next-pot
+    Controller->>Controller: Authorise with user API key
+    Controller->>Service: GetNextPot()
+    Service->>Time: GetUtcNow()
+    Time-->>Service: Current UTC day
+    Service->>AccountRepo: Find (pot last opened before today or never opened)
+    AccountRepo-->>Service: Eligible accounts
+    Service->>Service: Select one account at random
+    Service-->>Controller: Selected account or none
+    Controller-->>Collector: Success or not-found response
+```
+
+The selection is read-only: accounts whose pot was opened during the current UTC day are excluded, and one of the remaining accounts is chosen at random. When every account had its pot opened today, the service raises `KeyNotFoundException`, which becomes a not-found response. The caller records the opening afterwards through `PUT /Accounts/{email}/pot-last-opened-at`.
 
 ### Read and Change Device Settings
 
