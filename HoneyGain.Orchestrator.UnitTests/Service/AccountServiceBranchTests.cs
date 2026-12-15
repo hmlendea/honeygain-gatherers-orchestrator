@@ -69,7 +69,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             loggerMock = new Mock<ILogger>();
 
             Mock<TimeProvider> timeProviderMock = new();
-            timeProviderMock.Setup(provider => provider.GetUtcNow()).Returns(Now);
+            timeProviderMock.Setup(static provider => provider.GetUtcNow()).Returns(Now);
 
             accountService = new AccountService(
                 accountRepositoryMock.Object,
@@ -83,19 +83,19 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountService.AddAccount(BuildAddAccountRequest());
 
             loggerMock.Verify(
-                logger => logger.Info(
-                    It.Is<Operation>(operation => operation.Name == nameof(MyOperation.AddAccount)),
-                    It.Is<OperationStatus>(status => status.Name == nameof(OperationStatus.Started)),
+                static logger => logger.Info(
+                    It.Is<Operation>(static operation => operation.Name == nameof(MyOperation.AddAccount)),
+                    It.Is<OperationStatus>(static status => status.Name == nameof(OperationStatus.Started)),
                     It.IsAny<IEnumerable<LogInfo>>()),
                 Times.Once);
             loggerMock.Verify(
-                logger => logger.Info(
-                    It.Is<Operation>(operation => operation.Name == nameof(MyOperation.AddAccount)),
-                    It.Is<OperationStatus>(status => status.Name == nameof(OperationStatus.Success)),
+                static logger => logger.Info(
+                    It.Is<Operation>(static operation => operation.Name == nameof(MyOperation.AddAccount)),
+                    It.Is<OperationStatus>(static status => status.Name == nameof(OperationStatus.Success)),
                     It.IsAny<IEnumerable<LogInfo>>()),
                 Times.Once);
             loggerMock.Verify(
-                logger => logger.Error(
+                static logger => logger.Error(
                     It.IsAny<Operation>(),
                     It.IsAny<OperationStatus>(),
                     It.IsAny<Exception>(),
@@ -143,7 +143,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountService.AddAccount(request);
 
             accountRepositoryMock.Verify(
-                repository => repository.Add(It.Is<AccountDataObject>(account =>
+                static repository => repository.Add(It.Is<AccountDataObject>(static account =>
                     !account.PotLastOpenedAt.HasValue)),
                 Times.Once);
         }
@@ -257,15 +257,15 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountService.GetNextPot();
 
             loggerMock.Verify(
-                logger => logger.Info(
-                    It.Is<Operation>(operation => operation.Name == nameof(MyOperation.GetNextPot)),
-                    It.Is<OperationStatus>(status => status.Name == nameof(OperationStatus.Started)),
+                static logger => logger.Info(
+                    It.Is<Operation>(static operation => operation.Name == nameof(MyOperation.GetNextPot)),
+                    It.Is<OperationStatus>(static status => status.Name == nameof(OperationStatus.Started)),
                     It.IsAny<IEnumerable<LogInfo>>()),
                 Times.Once);
             loggerMock.Verify(
-                logger => logger.Info(
-                    It.Is<Operation>(operation => operation.Name == nameof(MyOperation.GetNextPot)),
-                    It.Is<OperationStatus>(status => status.Name == nameof(OperationStatus.Success)),
+                static logger => logger.Info(
+                    It.Is<Operation>(static operation => operation.Name == nameof(MyOperation.GetNextPot)),
+                    It.Is<OperationStatus>(static status => status.Name == nameof(OperationStatus.Success)),
                     It.IsAny<IEnumerable<LogInfo>>()),
                 Times.Once);
         }
@@ -279,7 +279,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountService.UpdatePotLastOpenedAt(email, BuildUpdatePotLastOpenedAtRequest());
 
             accountRepositoryMock.Verify(
-                repository => repository.Update(It.Is<AccountDataObject>(account =>
+                static repository => repository.Update(It.Is<AccountDataObject>(static account =>
                     account.Id == AccountIdentifier &&
                     account.PotLastOpenedAt == NewPotLastOpenedAt)),
                 Times.Once);
@@ -321,7 +321,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 new UpdatePotLastOpenedAtRequest { PotLastOpenedAt = null });
 
             accountRepositoryMock.Verify(
-                repository => repository.Update(It.Is<AccountDataObject>(account => !account.PotLastOpenedAt.HasValue)),
+                static repository => repository.Update(It.Is<AccountDataObject>(static account => !account.PotLastOpenedAt.HasValue)),
                 Times.Once);
         }
 
@@ -366,15 +366,15 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountService.UpdatePotLastOpenedAt(AccountEmail, BuildUpdatePotLastOpenedAtRequest());
 
             loggerMock.Verify(
-                logger => logger.Info(
-                    It.Is<Operation>(operation => operation.Name == nameof(MyOperation.UpdatePotLastOpenedAt)),
-                    It.Is<OperationStatus>(status => status.Name == nameof(OperationStatus.Started)),
+                static logger => logger.Info(
+                    It.Is<Operation>(static operation => operation.Name == nameof(MyOperation.UpdatePotLastOpenedAt)),
+                    It.Is<OperationStatus>(static status => status.Name == nameof(OperationStatus.Started)),
                     It.IsAny<IEnumerable<LogInfo>>()),
                 Times.Once);
             loggerMock.Verify(
-                logger => logger.Info(
-                    It.Is<Operation>(operation => operation.Name == nameof(MyOperation.UpdatePotLastOpenedAt)),
-                    It.Is<OperationStatus>(status => status.Name == nameof(OperationStatus.Success)),
+                static logger => logger.Info(
+                    It.Is<Operation>(static operation => operation.Name == nameof(MyOperation.UpdatePotLastOpenedAt)),
+                    It.Is<OperationStatus>(static status => status.Name == nameof(OperationStatus.Success)),
                     It.IsAny<IEnumerable<LogInfo>>()),
                 Times.Once);
         }

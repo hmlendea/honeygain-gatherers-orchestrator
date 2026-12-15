@@ -71,7 +71,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
 
         [Test]
         public void ProductionAssemblyInventoryShouldMatchTheDeclaredProjects() => Assert.That(
-            productionAssemblies.Select(assembly => assembly.GetName().Name),
+            productionAssemblies.Select(static assembly => assembly.GetName().Name),
             Is.EquivalentTo(ArchitectureTestSources.ProductionAssemblyNames));
 
         [TestCase("HoneyGain.Orchestrator.Api.Controllers", "NuciDAL")]
@@ -97,18 +97,18 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         [Test]
         public void ControllersShouldOnlyDependOnServiceInterfaces()
         {
-            Type[] controllers = productionAssemblies.SelectMany(assembly => assembly.GetTypes())
-                .Where(type => Equals(type.Namespace, "HoneyGain.Orchestrator.Api.Controllers"))
+            Type[] controllers = productionAssemblies.SelectMany(static assembly => assembly.GetTypes())
+                .Where(static type => Equals(type.Namespace, "HoneyGain.Orchestrator.Api.Controllers"))
                 .ToArray();
 
             Assert.That(controllers, Is.Not.Empty);
             Assert.That(
-                controllers.SelectMany(type => type.GetConstructors())
-                    .SelectMany(constructor => constructor.GetParameters())
-                    .Where(parameter => parameter.ParameterType.Namespace is not null &&
+                controllers.SelectMany(static type => type.GetConstructors())
+                    .SelectMany(static constructor => constructor.GetParameters())
+                    .Where(static parameter => parameter.ParameterType.Namespace is not null &&
                         parameter.ParameterType.Namespace.StartsWith("HoneyGain.Orchestrator.Service", StringComparison.Ordinal))
-                    .Where(parameter => !parameter.ParameterType.IsInterface)
-                    .Select(parameter => $"{parameter.Member.DeclaringType!.Name}: {parameter.Name}"),
+                    .Where(static parameter => !parameter.ParameterType.IsInterface)
+                    .Select(static parameter => $"{parameter.Member.DeclaringType!.Name}: {parameter.Name}"),
                 Is.Empty,
                 "Controllers must use service interfaces, not implementations.");
         }

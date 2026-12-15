@@ -56,9 +56,9 @@ namespace HoneyGain.Orchestrator
             .AddSingleton(TimeProvider.System)
             .AddSingleton<ILogger, NuciLogger>()
             .AddSingleton<IFileRepository<Guid, AccountDataObject>>(
-                serviceProvider => new JsonRepository<Guid, AccountDataObject>(dataStoreSettings.AccountStorePath))
+                static serviceProvider => new JsonRepository<Guid, AccountDataObject>(dataStoreSettings.AccountStorePath))
             .AddSingleton<IFileRepository<Guid, DeviceDataObject>>(
-                serviceProvider => new JsonRepository<Guid, DeviceDataObject>(dataStoreSettings.DeviceStorePath))
+                static serviceProvider => new JsonRepository<Guid, DeviceDataObject>(dataStoreSettings.DeviceStorePath))
             .AddSingleton<IAccountService, AccountService>()
             .AddSingleton<IDeviceService, DeviceService>();
 

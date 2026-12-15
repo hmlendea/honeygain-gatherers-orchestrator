@@ -28,63 +28,63 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         public void DeclarationsShouldHaveExplicitAccessibility() => Assert.That(
             Nodes().OfType<MemberDeclarationSyntax>()
                 .Where(RequiresAccessibility)
-                .Where(member => !HasAccessibility(member.Modifiers))
-                .Select(member => ArchitectureTestSources.Describe(member, "Declare explicit accessibility.")),
+                .Where(static member => !HasAccessibility(member.Modifiers))
+                .Select(static member => ArchitectureTestSources.Describe(member, "Declare explicit accessibility.")),
             Is.Empty);
 
         [Test]
         public void VariablesShouldUseExplicitTypes() => Assert.That(
             Nodes().OfType<VariableDeclarationSyntax>()
-                .Where(declaration => declaration.Type.IsVar)
-                .Select(declaration => ArchitectureTestSources.Describe(declaration, "Use an explicit type.")),
+                .Where(static declaration => declaration.Type.IsVar)
+                .Select(static declaration => ArchitectureTestSources.Describe(declaration, "Use an explicit type.")),
             Is.Empty);
 
         [Test]
         public void ControlFlowShouldUseBracedBodies() => Assert.That(
             Nodes().OfType<StatementSyntax>()
                 .SelectMany(GetControlFlowBodies)
-                .Where(body => body is not BlockSyntax && body is not IfStatementSyntax)
-                .Select(body => ArchitectureTestSources.Describe(body, "Use a braced control-flow body.")),
+                .Where(static body => body is not BlockSyntax && body is not IfStatementSyntax)
+                .Select(static body => ArchitectureTestSources.Describe(body, "Use a braced control-flow body.")),
             Is.Empty);
 
         [Test]
         public void CodeShouldAvoidForbiddenSyntax() => Assert.That(
             Nodes().Where(IsForbiddenSyntax)
-                .Select(node => ArchitectureTestSources.Describe(node, "Forbidden C# syntax.")),
+                .Select(static node => ArchitectureTestSources.Describe(node, "Forbidden C# syntax.")),
             Is.Empty);
 
         [Test]
         public void ParametersShouldNotHaveDefaultsOrRefModifiers() => Assert.That(
             Nodes().OfType<ParameterSyntax>()
-                .Where(parameter => parameter.Default is not null ||
+                .Where(static parameter => parameter.Default is not null ||
                     parameter.Modifiers.Any(SyntaxKind.RefKeyword))
-                .Select(parameter => ArchitectureTestSources.Describe(parameter, "Use overloads; do not use ref.")),
+                .Select(static parameter => ArchitectureTestSources.Describe(parameter, "Use overloads; do not use ref.")),
             Is.Empty);
 
         [Test]
         public void ParameterListsShouldHaveAtMostSevenParameters() => Assert.That(
             Nodes().OfType<ParameterListSyntax>()
-                .Where(parameters => parameters.Parameters.Count > 7)
-                .Select(parameters => ArchitectureTestSources.Describe(parameters, "Group cohesive inputs; limit is 7.")),
+                .Where(static parameters => parameters.Parameters.Count > 7)
+                .Select(static parameters => ArchitectureTestSources.Describe(parameters, "Group cohesive inputs; limit is 7.")),
             Is.Empty);
 
         [Test]
         public void SingleStatementMethodsShouldUseExpressionBodies() => Assert.That(
             Nodes().OfType<MethodDeclarationSyntax>()
-                .Where(method => method.Body?.Statements.Count is 1)
-                .Where(method => method.Body!.Statements[0] is ReturnStatementSyntax or
+                .Where(static method => method.Body?.Statements.Count is 1)
+                .Where(static method => method.Body!.Statements[0] is ReturnStatementSyntax or
                     ExpressionStatementSyntax or ThrowStatementSyntax)
-                .Select(method => ArchitectureTestSources.Describe(method, "Use an expression-bodied method.")),
+                .Select(static method => ArchitectureTestSources.Describe(method, "Use an expression-bodied method.")),
             Is.Empty);
 
         [Test]
         public void NullChecksShouldUsePatterns() => Assert.That(
             Nodes().OfType<BinaryExpressionSyntax>()
-                .Where(expression => expression.IsKind(SyntaxKind.EqualsExpression) ||
+                .Where(static expression => expression.IsKind(SyntaxKind.EqualsExpression) ||
                     expression.IsKind(SyntaxKind.NotEqualsExpression))
-                .Where(expression => expression.Left.IsKind(SyntaxKind.NullLiteralExpression) ||
+                .Where(static expression => expression.Left.IsKind(SyntaxKind.NullLiteralExpression) ||
                     expression.Right.IsKind(SyntaxKind.NullLiteralExpression))
-                .Select(expression => ArchitectureTestSources.Describe(expression, "Use is null or is not null.")),
+                .Select(static expression => ArchitectureTestSources.Describe(expression, "Use is null or is not null.")),
             Is.Empty);
 
         [Test]
@@ -100,10 +100,10 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         [Test]
         public void FieldsShouldNotUseConstantsOrUnderscorePrefixes() => Assert.That(
             Nodes().OfType<FieldDeclarationSyntax>()
-                .Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword) ||
-                    field.Declaration.Variables.Any(variable =>
+                .Where(static field => field.Modifiers.Any(SyntaxKind.ConstKeyword) ||
+                    field.Declaration.Variables.Any(static variable =>
                         variable.Identifier.ValueText.StartsWith('_')))
-                .Select(field => ArchitectureTestSources.Describe(field, "Use named static properties and camelCase fields.")),
+                .Select(static field => ArchitectureTestSources.Describe(field, "Use named static properties and camelCase fields.")),
             Is.Empty);
 
         [Test]
@@ -115,27 +115,27 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         public void PrimaryConstructorsShouldBeUsedForServicesControllersAndStartup() => Assert.That(
             Nodes().OfType<ClassDeclarationSyntax>()
                 .Where(IsPrimaryConstructorCandidate)
-                .Where(declaration => declaration.ParameterList is null)
-                .Select(declaration => ArchitectureTestSources.Describe(declaration, "Use a primary constructor.")),
+                .Where(static declaration => declaration.ParameterList is null)
+                .Select(static declaration => ArchitectureTestSources.Describe(declaration, "Use a primary constructor.")),
             Is.Empty);
 
         [Test]
         public void MappingDeclarationsShouldBeInternalStaticExtensions() => Assert.That(
             Nodes().OfType<ClassDeclarationSyntax>()
-                .Where(declaration => declaration.Identifier.ValueText.EndsWith("MappingExtensions", StringComparison.Ordinal))
+                .Where(static declaration => declaration.Identifier.ValueText.EndsWith("MappingExtensions", StringComparison.Ordinal))
                 .SelectMany(FindMappingViolations),
             Is.Empty);
 
         [Test]
         public void ApiIdentifierPropertiesShouldDeclareJsonNames() => Assert.That(
-            ArchitectureTestSources.ProductionTrees.SelectMany(tree => tree.GetRoot().DescendantNodes())
+            ArchitectureTestSources.ProductionTrees.SelectMany(static tree => tree.GetRoot().DescendantNodes())
                 .OfType<PropertyDeclarationSyntax>()
-                .Where(property => property.Ancestors().OfType<NamespaceDeclarationSyntax>()
-                    .Any(declaration => declaration.Name.ToString() is
+                .Where(static property => property.Ancestors().OfType<NamespaceDeclarationSyntax>()
+                    .Any(static declaration => declaration.Name.ToString() is
                         "HoneyGain.Orchestrator.Api.Requests" or "HoneyGain.Orchestrator.Api.Responses"))
-                .Where(property => property.Identifier.ValueText.Contains("Identifier", StringComparison.Ordinal))
-                .Where(property => !HasExpectedJsonName(property))
-                .Select(property => ArchitectureTestSources.Describe(property, "Map Identifier segments to id in JSON.")),
+                .Where(static property => property.Identifier.ValueText.Contains("Identifier", StringComparison.Ordinal))
+                .Where(static property => !HasExpectedJsonName(property))
+                .Select(static property => ArchitectureTestSources.Describe(property, "Map Identifier segments to id in JSON.")),
             Is.Empty);
 
         [Test]
@@ -151,9 +151,9 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         [Test]
         public void ProgramShouldDeclareStaticVoidMain() => Assert.That(
             ArchitectureTestSources.ProductionTrees
-                .Where(tree => Equals(Path.GetFileName(tree.FilePath), "Program.cs"))
-                .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
-                .Any(method => Equals(method.Identifier.ValueText, "Main") &&
+                .Where(static tree => Equals(Path.GetFileName(tree.FilePath), "Program.cs"))
+                .SelectMany(static tree => tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
+                .Any(static method => Equals(method.Identifier.ValueText, "Main") &&
                     method.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                     method.ReturnType is PredefinedTypeSyntax predefined &&
                     predefined.Keyword.IsKind(SyntaxKind.VoidKeyword)),
@@ -162,17 +162,17 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         [Test]
         public void ModelsAndContractsShouldNotUseInitAccessors() => Assert.That(
             Nodes().OfType<AccessorDeclarationSyntax>()
-                .Where(accessor => accessor.IsKind(SyntaxKind.InitAccessorDeclaration))
-                .Select(accessor => ArchitectureTestSources.Describe(accessor, "Use get/set auto-properties, not init.")),
+                .Where(static accessor => accessor.IsKind(SyntaxKind.InitAccessorDeclaration))
+                .Select(static accessor => ArchitectureTestSources.Describe(accessor, "Use get/set auto-properties, not init.")),
             Is.Empty);
 
         private static IEnumerable<SyntaxNode> Nodes() =>
-            ArchitectureTestSources.Trees.SelectMany(tree => tree.GetRoot().DescendantNodes());
+            ArchitectureTestSources.Trees.SelectMany(static tree => tree.GetRoot().DescendantNodes());
 
         private static IEnumerable<string> FindFileViolations(SyntaxTree tree)
         {
             SyntaxNode[] declarations = tree.GetRoot().DescendantNodes()
-                .Where(node => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax)
+                .Where(static node => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax)
                 .ToArray();
 
             if (declarations.Length is not 1)
@@ -212,7 +212,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
             }
 
             foreach (UsingDirectiveSyntax directive in tree.GetRoot().DescendantNodes()
-                .OfType<UsingDirectiveSyntax>().Where(directive => directive.Parent is not CompilationUnitSyntax))
+                .OfType<UsingDirectiveSyntax>().Where(static directive => directive.Parent is not CompilationUnitSyntax))
             {
                 yield return ArchitectureTestSources.Describe(directive, "Place using directives outside namespaces.");
             }
@@ -312,7 +312,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
                 if (method.Modifiers.Any(SyntaxKind.PrivateKeyword) &&
                     method.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                     !method.Identifier.ValueText.StartsWith("To", StringComparison.Ordinal) &&
-                    !method.ParameterList.Parameters.Any(parameter => parameter.Modifiers.Any(SyntaxKind.ThisKeyword)))
+                    !method.ParameterList.Parameters.Any(static parameter => parameter.Modifiers.Any(SyntaxKind.ThisKeyword)))
                 {
                     continue;
                 }
@@ -347,7 +347,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
             UsingDirectiveSyntax[] directives = root.Usings.ToArray();
             string[] keys = directives.Select(GetUsingKey).ToArray();
 
-            if (!keys.SequenceEqual(keys.OrderBy(key => key, StringComparer.Ordinal)))
+            if (!keys.SequenceEqual(keys.OrderBy(static key => key, StringComparer.Ordinal)))
             {
                 yield return ArchitectureTestSources.Describe(root, "Group and alphabetise using directives.");
             }
@@ -409,7 +409,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
             }
 
             foreach (SyntaxToken token in tree.GetRoot().DescendantTokens()
-                .Where(token => token.IsKind(SyntaxKind.OpenBraceToken)))
+                .Where(static token => token.IsKind(SyntaxKind.OpenBraceToken)))
             {
                 SyntaxNode? owner = token.Parent;
 
@@ -419,7 +419,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
                     continue;
                 }
 
-                if (owner is AccessorListSyntax accessors && accessors.Accessors.All(accessor => accessor.Body is null))
+                if (owner is AccessorListSyntax accessors && accessors.Accessors.All(static accessor => accessor.Body is null))
                 {
                     continue;
                 }

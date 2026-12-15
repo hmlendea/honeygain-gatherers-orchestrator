@@ -25,7 +25,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         internal static IEnumerable<string> ProductionAssemblyNames => ["HoneyGain.Orchestrator"];
 
         internal static IEnumerable<SyntaxTree> ProductionTrees =>
-            Trees.Where(tree => Equals(GetProjectName(tree), "HoneyGain.Orchestrator"));
+            Trees.Where(static tree => Equals(GetProjectName(tree), "HoneyGain.Orchestrator"));
 
         internal static string GetProjectName(SyntaxTree tree) =>
             Path.GetRelativePath(RootDirectory, tree.FilePath).Split(Path.DirectorySeparatorChar)[0];
@@ -80,7 +80,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
                 string projectDirectory = Path.Combine(RootDirectory, projectName);
                 string[] paths = Directory.GetFiles(projectDirectory, "*.cs", SearchOption.AllDirectories)
                     .Where(IsHandwrittenSource)
-                    .OrderBy(path => path, StringComparer.Ordinal)
+                    .OrderBy(static path => path, StringComparer.Ordinal)
                     .ToArray();
 
                 if (paths.Length is 0)
@@ -103,7 +103,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
             IEnumerable<string> segments = Path.GetRelativePath(RootDirectory, path)
                 .Split(Path.DirectorySeparatorChar);
 
-            return !segments.Any(segment => segment is "bin" or "obj") &&
+            return !segments.Any(static segment => segment is "bin" or "obj") &&
                 !path.EndsWith(".g.cs", StringComparison.Ordinal) &&
                 !path.EndsWith(".generated.cs", StringComparison.Ordinal);
         }

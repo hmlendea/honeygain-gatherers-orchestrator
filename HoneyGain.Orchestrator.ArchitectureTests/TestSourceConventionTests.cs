@@ -15,51 +15,51 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
     {
         [Test]
         public void FixturesShouldBeNamedAndAttributed() => Assert.That(
-            TestClasses().Where(declaration => HasTestMethods(declaration))
-                .Where(declaration => !declaration.Identifier.ValueText.EndsWith("Tests", StringComparison.Ordinal) ||
+            TestClasses().Where(static declaration => HasTestMethods(declaration))
+                .Where(static declaration => !declaration.Identifier.ValueText.EndsWith("Tests", StringComparison.Ordinal) ||
                     !HasAttribute(declaration.AttributeLists, "TestFixture"))
-                .Select(declaration => ArchitectureTestSources.Describe(declaration, "Use a Tests fixture with TestFixture.")),
+                .Select(static declaration => ArchitectureTestSources.Describe(declaration, "Use a Tests fixture with TestFixture.")),
             Is.Empty);
 
         [Test]
         public void UnitTestsShouldUseGivenWhenThenNames() => Assert.That(
-            TestClasses().Where(declaration =>
+            TestClasses().Where(static declaration =>
                 Equals(ArchitectureTestSources.GetProjectName(declaration.SyntaxTree), "HoneyGain.Orchestrator.UnitTests"))
-                .SelectMany(declaration => declaration.Members.OfType<MethodDeclarationSyntax>())
+                .SelectMany(static declaration => declaration.Members.OfType<MethodDeclarationSyntax>())
                 .Where(IsTest)
-                .Where(method => !HasGivenWhenThenName(method.Identifier.ValueText))
-                .Select(method => ArchitectureTestSources.Describe(method, "Use Given..._When..._Then... naming.")),
+                .Where(static method => !HasGivenWhenThenName(method.Identifier.ValueText))
+                .Select(static method => ArchitectureTestSources.Describe(method, "Use Given..._When..._Then... naming.")),
             Is.Empty);
 
         [Test]
         public void ParameterisedNUnitTestsShouldHaveAtLeastTwoCases() => Assert.That(
-            TestClasses().SelectMany(declaration => declaration.Members.OfType<MethodDeclarationSyntax>())
-                .Where(method => method.AttributeLists.SelectMany(list => list.Attributes)
-                    .Count(attribute => IsAttribute(attribute, "TestCase")) is 1)
-                .Select(method => ArchitectureTestSources.Describe(method, "A parameterised test needs at least two cases.")),
+            TestClasses().SelectMany(static declaration => declaration.Members.OfType<MethodDeclarationSyntax>())
+                .Where(static method => method.AttributeLists.SelectMany(static list => list.Attributes)
+                    .Count(static attribute => IsAttribute(attribute, "TestCase")) is 1)
+                .Select(static method => ArchitectureTestSources.Describe(method, "A parameterised test needs at least two cases.")),
             Is.Empty);
 
         [Test]
         public void DummyImplementationsShouldNotBeNestedInFixtures() => Assert.That(
-            TestClasses().Where(declaration => declaration.Parent is TypeDeclarationSyntax)
-                .Select(declaration => ArchitectureTestSources.Describe(declaration, "Extract dummy implementations to separate files.")),
+            TestClasses().Where(static declaration => declaration.Parent is TypeDeclarationSyntax)
+                .Select(static declaration => ArchitectureTestSources.Describe(declaration, "Extract dummy implementations to separate files.")),
             Is.Empty);
 
         [Test]
         public void SerializerOptionsShouldBeCachedInStaticReadonlyFields() => Assert.That(
-            TestClasses().SelectMany(declaration => declaration.DescendantNodes()
+            TestClasses().SelectMany(static declaration => declaration.DescendantNodes()
                 .OfType<ObjectCreationExpressionSyntax>())
-                .Where(creation => creation.Type.ToString() is "JsonSerializerOptions")
-                .Where(creation => !creation.Ancestors().OfType<FieldDeclarationSyntax>()
-                    .Any(field => field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
+                .Where(static creation => creation.Type.ToString() is "JsonSerializerOptions")
+                .Where(static creation => !creation.Ancestors().OfType<FieldDeclarationSyntax>()
+                    .Any(static field => field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                         field.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)))
-                .Select(creation => ArchitectureTestSources.Describe(creation, "Cache JsonSerializerOptions.")),
+                .Select(static creation => ArchitectureTestSources.Describe(creation, "Cache JsonSerializerOptions.")),
             Is.Empty);
 
         private static IEnumerable<ClassDeclarationSyntax> TestClasses() =>
             ArchitectureTestSources.Trees
-                .Where(tree => !Equals(ArchitectureTestSources.GetProjectName(tree), "HoneyGain.Orchestrator"))
-                .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>());
+                .Where(static tree => !Equals(ArchitectureTestSources.GetProjectName(tree), "HoneyGain.Orchestrator"))
+                .SelectMany(static tree => tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>());
 
         private static bool HasTestMethods(ClassDeclarationSyntax declaration) =>
             declaration.Members.OfType<MethodDeclarationSyntax>().Any(IsTest);

@@ -10,6 +10,6 @@ namespace HoneyGain.Orchestrator
 
         public static IHostBuilder CreateHostBuilder(string[] args) => Host
             .CreateDefaultBuilder(args)
-            .ConfigureWebHostDefaults(webBuilder => webBuilder.UseStartup<Startup>());
+            .ConfigureWebHostDefaults(static webBuilder => webBuilder.UseStartup<Startup>());
     }
 }

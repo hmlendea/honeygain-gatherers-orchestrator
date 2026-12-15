@@ -44,7 +44,7 @@ namespace HoneyGain.Orchestrator.Service.Mapping
         /// <param name="dataObjects">The data objects.</param>
         /// <returns>The domain models.</returns>
         internal static IEnumerable<Account> ToServiceModels(this IEnumerable<AccountDataObject> dataObjects) =>
-            dataObjects.Select(dataObject => dataObject.ToServiceModel());
+            dataObjects.Select(static dataObject => dataObject.ToServiceModel());
 
         /// <summary>
         /// Converts the domain models into data objects.
@@ -52,6 +52,6 @@ namespace HoneyGain.Orchestrator.Service.Mapping
         /// <param name="domainModels">The domain models.</param>
         /// <returns>The data objects.</returns>
         internal static IEnumerable<AccountDataObject> ToDataObjects(this IEnumerable<Account> domainModels) =>
-            domainModels.Select(domainModel => domainModel.ToDataObject());
+            domainModels.Select(static domainModel => domainModel.ToDataObject());
     }
 }

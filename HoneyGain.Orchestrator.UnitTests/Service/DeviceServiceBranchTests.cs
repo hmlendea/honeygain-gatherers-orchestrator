@@ -169,7 +169,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.CreateDevice(BuildCreateDeviceRequest(Name, "ILARION.PINTILIE@NUCILANDIA.RO"));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Add(It.Is<DeviceDataObject>(device => device.AccountId == AccountIdentifier)),
+                static repository => repository.Add(It.Is<DeviceDataObject>(static device => device.AccountId == AccountIdentifier)),
                 Times.Once);
             VerifyStartedAndSuccess(nameof(MyOperation.CreateDevice));
         }
@@ -290,7 +290,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 BuildCreateDeviceRequest(Name, AccountEmail, new DeviceSettingsRequest { BatteryLevelLimit = 42 }));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Add(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == 10 &&
                     device.Settings.CollectingNetwork == "Any" &&
                     device.Settings.BatteryLevelLimit == 42 &&
@@ -309,7 +309,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 BuildCreateDeviceRequest(Name, AccountEmail, new DeviceSettingsRequest()));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Add(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == 10 &&
                     device.Settings.CollectingNetwork == "Any" &&
                     device.Settings.BatteryLevelLimit == 50 &&
@@ -439,7 +439,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 new DeviceSettingsRequest { AllowCollectingOnMobileDataWhileRoaming = false });
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
                     device.Settings.BatteryLevelLimit == BatteryLevelLimit &&
                     device.Settings.AllowCollectingOnMobileDataWhileRoaming == false)),
@@ -455,7 +455,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.ChangeDeviceSettings(Name, new DeviceSettingsRequest { RetryIntervalMinutes = 42 });
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == 42 &&
                     device.Settings.BatteryLevelLimit == BatteryLevelLimit)),
                 Times.Once);
@@ -471,7 +471,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 new DeviceSettingsRequest { WifiSsidBlacklist = ["WorkNetwork"] });
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Settings.WifiSsidBlacklist.SequenceEqual(new[] { "WorkNetwork" }))),
                 Times.Once);
         }
@@ -486,7 +486,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 new DeviceSettingsRequest { WifiSsidBlacklist = [] });
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Settings.WifiSsidBlacklist.Count == 0)),
                 Times.Once);
         }

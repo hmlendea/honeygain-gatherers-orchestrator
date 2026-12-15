@@ -68,7 +68,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
         {
             SetupDevices(BuildDeviceDataObject(AccountIdentifier));
             accountRepositoryMock
-                .Setup(repository => repository.Get(AccountIdentifier))
+                .Setup(static repository => repository.Get(AccountIdentifier))
                 .Returns(BuildAccountDataObject(AccountIdentifier));
 
             GetAccountByDeviceResponse response = deviceService.GetAccountByDevice(Name);
@@ -107,13 +107,13 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.CreateDevice(BuildCreateDeviceRequest(Name, AccountEmail));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Add(It.Is<DeviceDataObject>(static device =>
                     device.Id != Guid.Empty &&
                     device.Name == Name &&
                     device.AccountId == AccountIdentifier)),
                 Times.Once);
             deviceRepositoryMock.Verify(
-                repository => repository.SaveChanges(),
+                static repository => repository.SaveChanges(),
                 Times.Once);
         }
 
@@ -162,12 +162,12 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.ChangeDeviceAccount(Name, BuildChangeDeviceAccountRequest(OtherAccountEmail));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Id == DeviceIdentifier &&
                     device.AccountId == OtherAccountIdentifier)),
                 Times.Once);
             deviceRepositoryMock.Verify(
-                repository => repository.SaveChanges(),
+                static repository => repository.SaveChanges(),
                 Times.Once);
         }
 
@@ -222,7 +222,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.CreateDevice(BuildCreateDeviceRequest(Name, AccountEmail));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Add(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == 10 &&
                     device.Settings.CollectingNetwork == "Any" &&
                     device.Settings.BatteryLevelLimit == 50 &&
@@ -241,7 +241,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 BuildCreateDeviceRequest(Name, AccountEmail, BuildDeviceSettingsRequest()));
 
             deviceRepositoryMock.Verify(
-                repository => repository.Add(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Add(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
                     device.Settings.CollectingNetwork == CollectingNetwork &&
                     device.Settings.BatteryLevelLimit == BatteryLevelLimit &&
@@ -291,7 +291,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.ChangeDeviceSettings(Name, BuildDeviceSettingsRequest());
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
                     device.Settings.CollectingNetwork == CollectingNetwork &&
                     device.Settings.BatteryLevelLimit == BatteryLevelLimit &&
@@ -300,7 +300,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                         new[] { BlacklistedNetwork, OtherBlacklistedNetwork }))),
                 Times.Once);
             deviceRepositoryMock.Verify(
-                repository => repository.SaveChanges(),
+                static repository => repository.SaveChanges(),
                 Times.Once);
         }
 
@@ -312,7 +312,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.ChangeDeviceSettings(Name, new DeviceSettingsRequest());
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
                     device.Settings.CollectingNetwork == CollectingNetwork &&
                     device.Settings.BatteryLevelLimit == BatteryLevelLimit &&
@@ -335,7 +335,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             deviceService.ChangeDeviceSettings(Name, request);
 
             deviceRepositoryMock.Verify(
-                repository => repository.Update(It.Is<DeviceDataObject>(device =>
+                static repository => repository.Update(It.Is<DeviceDataObject>(static device =>
                     device.Settings.RetryIntervalMinutes == RetryIntervalMinutes &&
                     device.Settings.CollectingNetwork == CollectingNetwork &&
                     device.Settings.BatteryLevelLimit == 30 &&
