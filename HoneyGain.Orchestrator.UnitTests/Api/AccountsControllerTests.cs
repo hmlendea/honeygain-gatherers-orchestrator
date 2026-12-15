@@ -104,7 +104,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
             Assert.That(badRequest, Is.Not.Null);
             Assert.That(badRequest.StatusCode, Is.EqualTo((int)HttpStatusCode.BadRequest));
             Assert.That(badRequest.Value, Is.TypeOf<NuciApiErrorResponse>());
-            accountServiceMock.Verify(service => service.AddAccount(It.IsAny<AddAccountRequest>()), Times.Never);
+            accountServiceMock.Verify(static service => service.AddAccount(It.IsAny<AddAccountRequest>()), Times.Never);
         }
 
         [Test]
@@ -157,14 +157,14 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
                 Password = AccountPassword,
                 PotLastOpenedAt = PotLastOpenedAt
             };
-            accountServiceMock.Setup(service => service.GetNextPot()).Returns(expected);
+            accountServiceMock.Setup(static service => service.GetNextPot()).Returns(expected);
 
             ActionResult result = controller.GetNextPot();
 
             OkObjectResult ok = result as OkObjectResult;
             Assert.That(ok, Is.Not.Null);
             Assert.That(ok.Value, Is.SameAs(expected));
-            accountServiceMock.Verify(service => service.GetNextPot(), Times.Once);
+            accountServiceMock.Verify(static service => service.GetNextPot(), Times.Once);
         }
 
         [Test]
@@ -207,7 +207,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
 
             Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
             accountServiceMock.Verify(
-                service => service.UpdatePotLastOpenedAt(It.IsAny<string>(), It.IsAny<UpdatePotLastOpenedAtRequest>()),
+                static service => service.UpdatePotLastOpenedAt(It.IsAny<string>(), It.IsAny<UpdatePotLastOpenedAtRequest>()),
                 Times.Never);
         }
 

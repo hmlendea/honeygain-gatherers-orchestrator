@@ -109,9 +109,9 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         private static bool HasUnsortedPackages(string projectName)
         {
             string[] packages = LoadProject(projectName).Descendants("PackageReference")
-                .Select(element => (string)element.Attribute("Include")!).ToArray();
+                .Select(static element => (string)element.Attribute("Include")!).ToArray();
 
-            return !packages.SequenceEqual(packages.OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
+            return !packages.SequenceEqual(packages.OrderBy(static name => name, StringComparer.OrdinalIgnoreCase));
         }
 
         private static IEnumerable<string> FindProductionReferenceViolations(string projectName)
@@ -129,7 +129,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
             }
 
             if (project.Descendants("InternalsVisibleTo").Any() ||
-                project.Descendants("AssemblyAttribute").Any(element =>
+                project.Descendants("AssemblyAttribute").Any(static element =>
                     ((string?)element.Attribute("Include"))?.Contains("InternalsVisibleTo", StringComparison.Ordinal) is true))
             {
                 yield return $"{projectName}: Do not expose internals for tests.";

@@ -54,7 +54,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountRepositoryMock = new Mock<IFileRepository<Guid, AccountDataObject>>();
 
             Mock<TimeProvider> timeProviderMock = new();
-            timeProviderMock.Setup(provider => provider.GetUtcNow()).Returns(Now);
+            timeProviderMock.Setup(static provider => provider.GetUtcNow()).Returns(Now);
 
             accountService = new AccountService(
                 accountRepositoryMock.Object,
@@ -68,14 +68,14 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountService.AddAccount(BuildAddAccountRequest());
 
             accountRepositoryMock.Verify(
-                repository => repository.Add(It.Is<AccountDataObject>(account =>
+                static repository => repository.Add(It.Is<AccountDataObject>(static account =>
                     account.Id != Guid.Empty &&
                     account.Email == AccountEmail &&
                     account.Password == AccountPassword &&
                     account.PotLastOpenedAt == PotLastOpenedAt)),
                 Times.Once);
             accountRepositoryMock.Verify(
-                repository => repository.SaveChanges(),
+                static repository => repository.SaveChanges(),
                 Times.Once);
         }
 
@@ -87,13 +87,13 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             accountService.UpdatePotLastOpenedAt(AccountEmail, BuildUpdatePotLastOpenedAtRequest());
 
             accountRepositoryMock.Verify(
-                repository => repository.Update(It.Is<AccountDataObject>(account =>
+                static repository => repository.Update(It.Is<AccountDataObject>(static account =>
                     account.Id == AccountIdentifier &&
                     account.Email == AccountEmail &&
                     account.PotLastOpenedAt == NewPotLastOpenedAt)),
                 Times.Once);
             accountRepositoryMock.Verify(
-                repository => repository.SaveChanges(),
+                static repository => repository.SaveChanges(),
                 Times.Once);
         }
 

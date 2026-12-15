@@ -19,40 +19,40 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         [Test]
         public void ProductionSourcesShouldResolveWithoutCompilationErrors() => Assert.That(
             productionCompilation.GetDiagnostics()
-                .Where(diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
-                .Select(diagnostic => diagnostic.ToString()),
+                .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                .Select(static diagnostic => diagnostic.ToString()),
             Is.Empty,
             "Semantic rules require a complete, error-free production compilation.");
 
         [Test]
         public void ModelsEntitiesAndSettingsShouldBePublicAndSealed() => Assert.That(
             ProductionClasses().Where(IsDataClass)
-                .Where(symbol => symbol.DeclaredAccessibility is not Accessibility.Public || !symbol.IsSealed)
-                .Select(symbol => $"{symbol.ToDisplayString()}: Models, entities and settings must be public sealed."),
+                .Where(static symbol => symbol.DeclaredAccessibility is not Accessibility.Public || !symbol.IsSealed)
+                .Select(static symbol => $"{symbol.ToDisplayString()}: Models, entities and settings must be public sealed."),
             Is.Empty);
 
         [Test]
         public void DataObjectsShouldUseTheDataObjectSuffix() => Assert.That(
             ProductionClasses()
-                .Where(symbol => Equals(symbol.ContainingNamespace.ToDisplayString(), "HoneyGain.Orchestrator.DataAccess.DataObjects"))
-                .Where(symbol => !symbol.Name.EndsWith("DataObject", StringComparison.Ordinal))
-                .Select(symbol => $"{symbol.ToDisplayString()}: Use the DataObject suffix."),
+                .Where(static symbol => Equals(symbol.ContainingNamespace.ToDisplayString(), "HoneyGain.Orchestrator.DataAccess.DataObjects"))
+                .Where(static symbol => !symbol.Name.EndsWith("DataObject", StringComparison.Ordinal))
+                .Select(static symbol => $"{symbol.ToDisplayString()}: Use the DataObject suffix."),
             Is.Empty);
 
         [Test]
         public void ServiceInterfacesShouldMirrorPublicMethodsAndParameterNames() => Assert.That(
             ProductionClasses()
-                .Where(symbol => Equals(symbol.ContainingNamespace.ToDisplayString(), "HoneyGain.Orchestrator.Service"))
-                .Where(symbol => !symbol.IsStatic && !IsHostedService(symbol))
+                .Where(static symbol => Equals(symbol.ContainingNamespace.ToDisplayString(), "HoneyGain.Orchestrator.Service"))
+                .Where(static symbol => !symbol.IsStatic && !IsHostedService(symbol))
                 .SelectMany(FindInterfaceViolations),
             Is.Empty);
 
         [Test]
         public void ControllersShouldReturnNonGenericActionResultAndBindInputs() => Assert.That(
             ProductionClasses()
-                .Where(symbol => Equals(symbol.ContainingNamespace.ToDisplayString(), "HoneyGain.Orchestrator.Api.Controllers"))
-                .SelectMany(symbol => symbol.GetMembers().OfType<IMethodSymbol>())
-                .Where(method => method.MethodKind is MethodKind.Ordinary &&
+                .Where(static symbol => Equals(symbol.ContainingNamespace.ToDisplayString(), "HoneyGain.Orchestrator.Api.Controllers"))
+                .SelectMany(static symbol => symbol.GetMembers().OfType<IMethodSymbol>())
+                .Where(static method => method.MethodKind is MethodKind.Ordinary &&
                     method.DeclaredAccessibility is Accessibility.Public)
                 .SelectMany(FindControllerViolations),
             Is.Empty);
@@ -65,7 +65,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
         [Test]
         public void ProductionAssemblyShouldNotExposeInternalsToTests() => Assert.That(
             productionCompilation.Assembly.GetAttributes()
-                .Where(attribute => Equals(attribute.AttributeClass?.ToDisplayString(),
+                .Where(static attribute => Equals(attribute.AttributeClass?.ToDisplayString(),
                     "System.Runtime.CompilerServices.InternalsVisibleToAttribute")),
             Is.Empty);
 
@@ -143,7 +143,7 @@ namespace HoneyGain.Orchestrator.ArchitectureTests
 
             foreach (IParameterSymbol parameter in method.Parameters)
             {
-                if (!parameter.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() is
+                if (!parameter.GetAttributes().Any(static attribute => attribute.AttributeClass?.ToDisplayString() is
                     "Microsoft.AspNetCore.Mvc.FromBodyAttribute" or "Microsoft.AspNetCore.Mvc.FromQueryAttribute" or
                     "Microsoft.AspNetCore.Mvc.FromRouteAttribute" or "Microsoft.AspNetCore.Mvc.FromHeaderAttribute" or
                     "Microsoft.AspNetCore.Mvc.FromFormAttribute" or "Microsoft.AspNetCore.Mvc.FromServicesAttribute"))

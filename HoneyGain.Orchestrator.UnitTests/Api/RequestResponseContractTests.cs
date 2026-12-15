@@ -281,17 +281,17 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
             if (requestType == typeof(AddAccountRequest))
             {
                 Assert.That(valid, Is.False);
-                Assert.That(results.Select(result => result.MemberNames.Single()), Is.EquivalentTo(new[] { "Email", "Password" }));
+                Assert.That(results.Select(static result => result.MemberNames.Single()), Is.EquivalentTo(new[] { "Email", "Password" }));
             }
             else if (requestType == typeof(CreateDeviceRequest))
             {
                 Assert.That(valid, Is.False);
-                Assert.That(results.Select(result => result.MemberNames.Single()), Is.EquivalentTo(new[] { "Name", "Email" }));
+                Assert.That(results.Select(static result => result.MemberNames.Single()), Is.EquivalentTo(new[] { "Name", "Email" }));
             }
             else if (requestType == typeof(UpdatePotLastOpenedAtRequest))
             {
                 Assert.That(valid, Is.False);
-                Assert.That(results.Select(result => result.MemberNames.Single()), Is.EquivalentTo(new[] { "PotLastOpenedAt" }));
+                Assert.That(results.Select(static result => result.MemberNames.Single()), Is.EquivalentTo(new[] { "PotLastOpenedAt" }));
             }
             else
             {

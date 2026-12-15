@@ -54,7 +54,7 @@ namespace HoneyGain.Orchestrator
 
             app.UseAuthorization();
 
-            app.UseEndpoints(endpoints =>
+            app.UseEndpoints(static endpoints =>
             {
                 endpoints.MapControllers();
             });

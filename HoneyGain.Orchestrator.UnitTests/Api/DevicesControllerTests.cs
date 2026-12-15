@@ -68,7 +68,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
                 Password = AccountPassword,
                 PotLastOpenedAt = PotLastOpenedAt
             };
-            deviceServiceMock.Setup(service => service.GetAccountByDevice(Name)).Returns(expected);
+            deviceServiceMock.Setup(static service => service.GetAccountByDevice(Name)).Returns(expected);
 
             ActionResult result = controller.Get(Name);
 
@@ -129,7 +129,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
             BadRequestObjectResult badRequest = result as BadRequestObjectResult;
             Assert.That(badRequest, Is.Not.Null);
             Assert.That(badRequest.StatusCode, Is.EqualTo((int)HttpStatusCode.BadRequest));
-            deviceServiceMock.Verify(service => service.CreateDevice(It.IsAny<CreateDeviceRequest>()), Times.Never);
+            deviceServiceMock.Verify(static service => service.CreateDevice(It.IsAny<CreateDeviceRequest>()), Times.Never);
         }
 
         [Test]
@@ -164,7 +164,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
 
             Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
             deviceServiceMock.Verify(
-                service => service.ChangeDeviceAccount(It.IsAny<string>(), It.IsAny<ChangeDeviceAccountRequest>()),
+                static service => service.ChangeDeviceAccount(It.IsAny<string>(), It.IsAny<ChangeDeviceAccountRequest>()),
                 Times.Never);
         }
 
@@ -192,7 +192,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
                 AllowCollectingOnMobileDataWhileRoaming = true,
                 WifiSsidBlacklist = ["HomeNetwork"]
             };
-            deviceServiceMock.Setup(service => service.GetDeviceSettings(Name)).Returns(expected);
+            deviceServiceMock.Setup(static service => service.GetDeviceSettings(Name)).Returns(expected);
 
             ActionResult result = controller.GetSettings(Name);
 
@@ -254,7 +254,7 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
 
             Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
             deviceServiceMock.Verify(
-                service => service.ChangeDeviceSettings(It.IsAny<string>(), It.IsAny<DeviceSettingsRequest>()),
+                static service => service.ChangeDeviceSettings(It.IsAny<string>(), It.IsAny<DeviceSettingsRequest>()),
                 Times.Never);
         }
 
@@ -276,14 +276,14 @@ namespace HoneyGain.Orchestrator.UnitTests.Api
             HttpContext context = controller.ControllerContext.HttpContext;
             context.Request.Headers["X-HMAC"] = "token%20value";
             deviceServiceMock
-                .Setup(service => service.GetAccountByDevice(Name))
+                .Setup(static service => service.GetAccountByDevice(Name))
                 .Returns(new GetAccountByDeviceResponse());
 
             controller.Get(Name);
 
             deviceServiceMock.Verify(
-                service => service.GetAccountByDevice(
-                    It.Is<string>(name => name == Name)),
+                static service => service.GetAccountByDevice(
+                    It.Is<string>(static name => name == Name)),
                 Times.Once);
         }
 
