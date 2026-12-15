@@ -166,7 +166,7 @@ Case-insensitive device-name lookup; returns the collecting settings stored for 
 
 ### Authentication/authorisation
 
-Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`.
+Nuci API key via `NuciApiAuthorisation.ApiKey(<userApiKey>)`.
 
 ### Request
 

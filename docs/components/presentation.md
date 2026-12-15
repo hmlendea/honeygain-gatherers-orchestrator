@@ -11,7 +11,7 @@
 | `PUT /Accounts/{email}/pot-last-opened-at` | `AccountsController.PutPotLastOpenedAt` | `UpdatePotLastOpenedAt` | User key | `UpdatePotLastOpenedAtRequest` |
 | `GET /Accounts/next-pot` | `AccountsController.GetNextPot` | `GetNextPot` | User key | — |
 | `GET /Devices/{name}/settings` | `DevicesController.GetSettings` | `GetDeviceSettings` | User key | — |
-| `PUT /Devices/{name}/settings` | `DevicesController.PutSettings` | `ChangeDeviceSettings` | Administrator key | `DeviceSettingsRequest` |
+| `PUT /Devices/{name}/settings` | `DevicesController.PutSettings` | `ChangeDeviceSettings` | User key | `DeviceSettingsRequest` |
 
 ## Request binding
 

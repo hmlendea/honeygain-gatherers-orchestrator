@@ -215,7 +215,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage changeResponse = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{DeviceName}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 new DeviceSettingsRequest());
 
             Assert.That(changeResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -234,7 +234,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage changeResponse = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{DeviceName}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 new DeviceSettingsRequest { BatteryLevelLimit = 16 });
 
             Assert.That(changeResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -253,7 +253,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{DeviceName}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 new DeviceSettingsRequest { WifiSsidBlacklist = [] });
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -326,14 +326,14 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{DeviceName}/settings",
-                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                HoneyGainOrchestratorFactory.GetUserApiKey(),
                 BuildSettings());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }
 
         [Test]
-        public async Task GivenTheUserApiKey_WhenChangingDeviceSettings_ThenTheRequestIsRejected()
+        public async Task GivenTheAdministratorApiKey_WhenChangingDeviceSettings_ThenTheRequestIsRejected()
         {
             await CreateAccountAsync(AccountEmail, AccountPassword);
             await CreateDeviceAsync();
@@ -341,7 +341,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             HttpResponseMessage response = await SendAsync(
                 HttpMethod.Put,
                 $"/Devices/{DeviceName}/settings",
-                HoneyGainOrchestratorFactory.GetUserApiKey(),
+                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
                 BuildSettings());
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));

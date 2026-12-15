@@ -11,7 +11,7 @@
 | PUT | `/Accounts/{email}/pot-last-opened-at` | `AccountsController` | `PutPotLastOpenedAt` | User API key |
 | GET | `/Accounts/next-pot` | `AccountsController` | `GetNextPot` | User API key |
 | GET | `/Devices/{name}/settings` | `DevicesController` | `GetSettings` | User API key |
-| PUT | `/Devices/{name}/settings` | `DevicesController` | `PutSettings` | Administrator API key |
+| PUT | `/Devices/{name}/settings` | `DevicesController` | `PutSettings` | User API key |
 
 ## Controller reference
 

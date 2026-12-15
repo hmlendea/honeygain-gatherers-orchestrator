@@ -33,7 +33,7 @@
 | `PUT /Accounts/{email}/pot-last-opened-at` | User |
 | `GET /Accounts/next-pot` | User |
 | `GET /Devices/{name}/settings` | User |
-| `PUT /Devices/{name}/settings` | Administrator |
+| `PUT /Devices/{name}/settings` | User |
 
 ## Outcomes
 
