@@ -1,6 +1,6 @@
-# HoneygainGatherersOrchestrator Roadmap
+# HoneyGain.Orchestrator Roadmap
 
-This roadmap outlines the planned direction for Honeygain Gatherers Orchestrator, a self-hosted API that stores HoneyGain accounts and links device names to them. Priorities are indicative and may change as operational needs evolve.
+This roadmap outlines the planned direction for HoneyGain Orchestrator, a self-hosted API that stores HoneyGain accounts and links device names to them. Priorities are indicative and may change as operational needs evolve.
 
 ## 📑 Table of Contents
 
@@ -25,8 +25,8 @@ This roadmap outlines the planned direction for Honeygain Gatherers Orchestrator
 
 ## 🤝 Contribution
 
-External contributions are welcome. Propose roadmap refinements or implementation suggestions via repository [issues](https://github.com/hmlendea/honeygain-gatherers-orchestrator/issues) and focused pull requests aligned with current priorities.
+External contributions are welcome. Propose roadmap refinements or implementation suggestions via repository [issues](https://github.com/hmlendea/honeygain-orchestrator/issues) and focused pull requests aligned with current priorities.
 
 ## 💬 Support
 
-For roadmap questions, proposals, or clarifications, [open an issue](https://github.com/hmlendea/honeygain-gatherers-orchestrator/issues).
+For roadmap questions, proposals, or clarifications, [open an issue](https://github.com/hmlendea/honeygain-orchestrator/issues).

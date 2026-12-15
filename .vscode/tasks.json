@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj",
+                "${workspaceFolder}/HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj",
+                "${workspaceFolder}/HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj"
+                "${workspaceFolder}/HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj"
             ],
             "problemMatcher": "$msCompile"
         }

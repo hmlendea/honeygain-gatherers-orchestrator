@@ -1,6 +1,6 @@
-# Honeygain Gatherers Orchestrator Architecture
+# HoneyGain Orchestrator Architecture
 
-This document describes the current architecture of Honeygain Gatherers Orchestrator, an authenticated ASP.NET Core REST API that stores HoneyGain accounts and links device names to them. It covers the deployed service, its components, persistence, interfaces, and operational constraints.
+This document describes the current architecture of HoneyGain Orchestrator, an authenticated ASP.NET Core REST API that stores HoneyGain accounts and links device names to them. It covers the deployed service, its components, persistence, interfaces, and operational constraints.
 
 ## 📑 Table of Contents
 
@@ -38,29 +38,29 @@ This document describes the current architecture of Honeygain Gatherers Orchestr
 
 ## 🎯 Purpose
 
-Honeygain Gatherers Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts, together with each device's collecting settings. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, reassigning a device to a different account, and reading or changing device settings. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
+HoneyGain Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts, together with each device's collecting settings. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, reassigning a device to a different account, and reading or changing device settings. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
 
 ## 🌐 System Context
 
-The service sits between provisioning tools and gatherer clients, persisting all state in local JSON files.
+The service sits between provisioning tools and collector clients, persisting all state in local JSON files.
 
 ```mermaid
 flowchart LR
     Administrator["Administrator or provisioning tool"]
-    Gatherer["Gatherer client"]
-    API["Honeygain Gatherers Orchestrator"]
+    Collector["Collector client"]
+    API["HoneyGain Orchestrator"]
     AccountStore[("accounts.json")]
     DeviceStore[("devices.json")]
 
     Administrator -->|"POST /Accounts, PUT /Devices/{name}/account, PUT /Devices/{name}/settings"| API
-    Gatherer -->|"GET /Devices/{name}, GET /Devices/{name}/settings"| API
+    Collector -->|"GET /Devices/{name}, GET /Devices/{name}/settings"| API
     API -->|"read/write accounts"| AccountStore
     API -->|"read/write device links and settings"| DeviceStore
 ```
 
 The principal external boundaries are:
 - **Administrator or provisioning tool:** Sends account creation, device link change, and device settings change requests authorised with the administrator API key.
-- **Gatherer client:** Sends account and device settings retrieval requests authorised with the user API key.
+- **Collector client:** Sends account and device settings retrieval requests authorised with the user API key.
 - **Account store:** JSON file holding account records, owned by the API.
 - **Device store:** JSON file holding device link records and device settings, owned by the API.
 
@@ -123,9 +123,9 @@ The principal runtime sequence is:
 ### API
 
 Paths:
-- `HoneygainGatherersOrchestrator/Api/Controllers`
-- `HoneygainGatherersOrchestrator/Api/Requests`
-- `HoneygainGatherersOrchestrator/Api/Responses`
+- `HoneyGain.Orchestrator/Api/Controllers`
+- `HoneyGain.Orchestrator/Api/Requests`
+- `HoneyGain.Orchestrator/Api/Responses`
 
 Responsibilities:
 - Expose the HTTP routes and translate requests and responses.
@@ -137,9 +137,9 @@ Boundary rules:
 ### Service
 
 Paths:
-- `HoneygainGatherersOrchestrator/Service`
-- `HoneygainGatherersOrchestrator/Service/Models`
-- `HoneygainGatherersOrchestrator/Service/Mapping`
+- `HoneyGain.Orchestrator/Service`
+- `HoneyGain.Orchestrator/Service/Models`
+- `HoneyGain.Orchestrator/Service/Mapping`
 
 Responsibilities:
 - Enforce domain rules such as account uniqueness and device-existence handling.
@@ -152,7 +152,7 @@ Boundary rules:
 ### DataAccess
 
 Paths:
-- `HoneygainGatherersOrchestrator/DataAccess/DataObjects`
+- `HoneyGain.Orchestrator/DataAccess/DataObjects`
 
 Responsibilities:
 - Represent persisted entities with a GUID identifier.
@@ -163,7 +163,7 @@ Boundary rules:
 ### Settings
 
 Paths:
-- `HoneygainGatherersOrchestrator/Configuration`
+- `HoneyGain.Orchestrator/Configuration`
 
 Responsibilities:
 - Hold the bound security and data store settings.
@@ -174,7 +174,7 @@ Boundary rules:
 ### Logging
 
 Paths:
-- `HoneygainGatherersOrchestrator/Logging`
+- `HoneyGain.Orchestrator/Logging`
 
 Responsibilities:
 - Define the operations and structured log keys used by the services.
@@ -237,12 +237,12 @@ The service generates the account identifier server-side (`Guid.NewGuid()`); cli
 
 ```mermaid
 sequenceDiagram
-    participant Gatherer as Gatherer client
+    participant Collector as Collector client
     participant Controller as DevicesController
     participant Service as DeviceService
     participant DeviceRepo as Device repository
     participant AccountRepo as Account repository
-    Gatherer->>Controller: GET /Devices/{name}
+    Collector->>Controller: GET /Devices/{name}
     Controller->>Controller: Authorise with user API key
     Controller->>Service: GetAccountByDevice(name)
     Service->>DeviceRepo: Find by name
@@ -250,7 +250,7 @@ sequenceDiagram
     Service->>AccountRepo: Get(accountId)
     AccountRepo-->>Service: Account
     Service-->>Controller: Response
-    Controller-->>Gatherer: Success response
+    Controller-->>Collector: Success response
 ```
 
 The lookup is case-insensitive by device name and returns a not-found response when no device matches.
@@ -392,11 +392,11 @@ dotnet test
 
 | Area | Path |
 |------|------|
-| API | `HoneygainGatherersOrchestrator/Api` |
-| Service | `HoneygainGatherersOrchestrator/Service` |
-| DataAccess | `HoneygainGatherersOrchestrator/DataAccess` |
-| Configuration | `HoneygainGatherersOrchestrator/Configuration` |
-| Logging | `HoneygainGatherersOrchestrator/Logging` |
+| API | `HoneyGain.Orchestrator/Api` |
+| Service | `HoneyGain.Orchestrator/Service` |
+| DataAccess | `HoneyGain.Orchestrator/DataAccess` |
+| Configuration | `HoneyGain.Orchestrator/Configuration` |
+| Logging | `HoneyGain.Orchestrator/Logging` |
 
 ## 📚 Related Documentation
 

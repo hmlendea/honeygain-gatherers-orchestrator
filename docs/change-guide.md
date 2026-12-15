@@ -22,7 +22,7 @@
 
 ## Add a middleware
 
-Register in `HoneygainGatherersOrchestrator.Startup.ConfigureServices` (for `Add*`) and `Startup.Configure` (for `Use*`) following the existing pipeline order.
+Register in `HoneyGain.Orchestrator.Startup.ConfigureServices` (for `Add*`) and `Startup.Configure` (for `Use*`) following the existing pipeline order.
 
 ## Change an auth key or store path
 

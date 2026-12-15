@@ -25,7 +25,7 @@ sequenceDiagram
 
 1. `Program.Main` creates the host via `CreateHostBuilder` and runs it.
 2. `Startup.ConfigureServices` adds controllers and registers configuration + services.
-3. `HoneygainGatherersOrchestrator.ServiceCollectionExtensions.AddConfigurations` binds and validates settings; any blank API key or store path throws `ArgumentException` during startup.
+3. `HoneyGain.Orchestrator.ServiceCollectionExtensions.AddConfigurations` binds and validates settings; any blank API key or store path throws `ArgumentException` during startup.
 4. `AddCustomServices` registers the logger, JSON repositories, and the two services as singletons.
 5. `Startup.Configure` creates the account and device JSON files with `[]` when missing, then builds the middleware pipeline.
 

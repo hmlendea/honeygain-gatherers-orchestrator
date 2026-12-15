@@ -22,14 +22,14 @@ dotnet test
 | GitHub Release | `github-release.yml` | published release | Self-contained publish per runtime, attach assets |
 | Security | `security.yml` | push/PR (master), weekly schedule | `dotnet list package --vulnerable`, CodeQL |
 
-Each workflow derives the .NET version from `HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj`.
+Each workflow derives the .NET version from `HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj`.
 
 ## Deployment topology
 
 Single ASP.NET Core process, HTTPS listener, and the two JSON stores on the same filesystem. Deploy by publishing:
 
 ```bash
-dotnet publish HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj -c Release
+dotnet publish HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj -c Release
 ```
 
 ## Environments

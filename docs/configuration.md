@@ -4,20 +4,20 @@
 
 | File | Location |
 |------|----------|
-| `appsettings.json` | `HoneygainGatherersOrchestrator/appsettings.json` |
+| `appsettings.json` | `HoneyGain.Orchestrator/appsettings.json` |
 
 ## Keys and defaults
 
 | Section | Key | Type | Default |
 |---------|-----|------|---------|
-| `securitySettings` | `administratorApiKey` | string | `[[HONEYGAIN_GATHERERS_ADMINISTRATOR_API_KEY]]` |
-| `securitySettings` | `userApiKey` | string | `[[HONEYGAIN_GATHERERS_USER_API_KEY]]` |
+| `securitySettings` | `administratorApiKey` | string | `[[HONEYGAIN_ADMINISTRATOR_API_KEY]]` |
+| `securitySettings` | `userApiKey` | string | `[[HONEYGAIN_USER_API_KEY]]` |
 | `dataStoreSettings` | `accountStorePath` | string | `Data/accounts.json` |
 | `dataStoreSettings` | `deviceStorePath` | string | `Data/devices.json` |
 | `nuciLoggerSettings` | `logFilePath` | string | `logfile.log` |
 | `nuciLoggerSettings` | `isFileOutputEnabled` | bool | `true` |
 
-All four security/store keys are required and validated at startup: a blank `administratorApiKey`, `userApiKey`, `accountStorePath`, or `deviceStorePath` throws `ArgumentException` from `HoneygainGatherersOrchestrator.ServiceCollectionExtensions.ValidateSettings`.
+All four security/store keys are required and validated at startup: a blank `administratorApiKey`, `userApiKey`, `accountStorePath`, or `deviceStorePath` throws `ArgumentException` from `HoneyGain.Orchestrator.ServiceCollectionExtensions.ValidateSettings`.
 
 ## Binding
 

@@ -4,9 +4,9 @@
 
 | Project | Framework | Scope |
 |---------|-----------|-------|
-| `HoneygainGatherersOrchestrator.UnitTests` | NUnit + Moq | Service logic with mocked repositories |
-| `HoneygainGatherersOrchestrator.IntegrationTests` | NUnit + `Microsoft.AspNetCore.Mvc.Testing` | HTTP surface against the real host with temporary stores |
-| `HoneygainGatherersOrchestrator.ArchitectureTests` | NUnit + ArchUnitNET + Roslyn | Source conventions and layer dependency rules |
+| `HoneyGain.Orchestrator.UnitTests` | NUnit + Moq | Service logic with mocked repositories |
+| `HoneyGain.Orchestrator.IntegrationTests` | NUnit + `Microsoft.AspNetCore.Mvc.Testing` | HTTP surface against the real host with temporary stores |
+| `HoneyGain.Orchestrator.ArchitectureTests` | NUnit + ArchUnitNET + Roslyn | Source conventions and layer dependency rules |
 
 ## Unit tests
 
@@ -41,7 +41,7 @@ Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are 
 
 ## Integration tests
 
-`ApiTests` (19 tests), each isolates a fresh `HoneygainGatherersOrchestratorFactory` with a temporary data directory:
+`ApiTests` (19 tests), each isolates a fresh `HoneyGainOrchestratorFactory` with a temporary data directory:
 
 - `GivenANewAccount_WhenCreatingIt_ThenTheRequestSucceeds`
 - `GivenAAccountLinkedToADevice_WhenGettingByName_ThenTheAccountsAreReturned`
@@ -63,7 +63,7 @@ Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are 
 - `GivenABatteryLevelLimitOutsideTheAcceptedRange_WhenChangingTheSettings_ThenTheRequestIsRejected`
 - `GivenAnUnsupportedCollectingNetwork_WhenChangingTheSettings_ThenTheRequestIsRejected`
 
-`HoneygainGatherersOrchestratorFactory` overrides configuration with in-memory settings (`securitySettings`, `dataStoreSettings`, `nuciLoggerSettings`) and a temporary directory, and deletes that directory on dispose. Requests carry `X-Client-ID`, `X-Request-ID`, `X-Timestamp`, and `X-Forwarded-For`.
+`HoneyGainOrchestratorFactory` overrides configuration with in-memory settings (`securitySettings`, `dataStoreSettings`, `nuciLoggerSettings`) and a temporary directory, and deletes that directory on dispose. Requests carry `X-Client-ID`, `X-Request-ID`, `X-Timestamp`, and `X-Forwarded-For`.
 
 ## Architecture tests
 
@@ -84,7 +84,7 @@ dotnet test
 Or a single project:
 
 ```bash
-dotnet test HoneygainGatherersOrchestrator.UnitTests
+dotnet test HoneyGain.Orchestrator.UnitTests
 ```
 
 ## Coverage

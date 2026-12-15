@@ -21,18 +21,18 @@ Nuci packages are owned by `hmlendea`; the `csharp-nuget-usage` documentation pr
 
 | Project | Packages |
 |---------|----------|
-| `HoneygainGatherersOrchestrator.UnitTests` | NUnit, Moq, Microsoft.NET.Test.Sdk, NUnit.Analyzers |
-| `HoneygainGatherersOrchestrator.IntegrationTests` | NUnit, Microsoft.AspNetCore.Mvc.Testing, … |
-| `HoneygainGatherersOrchestrator.ArchitectureTests` | NUnit, TngTech.ArchUnitNET, Microsoft.CodeAnalysis.CSharp |
+| `HoneyGain.Orchestrator.UnitTests` | NUnit, Moq, Microsoft.NET.Test.Sdk, NUnit.Analyzers |
+| `HoneyGain.Orchestrator.IntegrationTests` | NUnit, Microsoft.AspNetCore.Mvc.Testing, … |
+| `HoneyGain.Orchestrator.ArchitectureTests` | NUnit, TngTech.ArchUnitNET, Microsoft.CodeAnalysis.CSharp |
 
 ## Internal projects
 
 ```
-HoneygainGatherersOrchestrator
+HoneyGain.Orchestrator
   ↑ referenced by
-  ├── HoneygainGatherersOrchestrator.UnitTests
-  ├── HoneygainGatherersOrchestrator.IntegrationTests
-  └── HoneygainGatherersOrchestrator.ArchitectureTests
+  ├── HoneyGain.Orchestrator.UnitTests
+  ├── HoneyGain.Orchestrator.IntegrationTests
+  └── HoneyGain.Orchestrator.ArchitectureTests
 ```
 
-No other projects are referenced. `HoneygainGatherersOrchestrator.slnx` lists the main project first, then the test projects alphabetically.
+No other projects are referenced. `HoneyGain.Orchestrator.slnx` lists the main project first, then the test projects alphabetically.

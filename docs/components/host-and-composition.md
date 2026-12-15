@@ -4,9 +4,9 @@
 
 | Symbol | File | Role |
 |--------|------|------|
-| `Program` | `HoneygainGatherersOrchestrator/Program.cs` | Builds the ASP.NET Core host |
-| `Startup` | `HoneygainGatherersOrchestrator/Startup.cs` | Registers services, configures middleware, creates stores |
-| `ServiceCollectionExtensions` | `HoneygainGatherersOrchestrator/ServiceCollectionExtensions.cs` | DI wiring and configuration binding |
+| `Program` | `HoneyGain.Orchestrator/Program.cs` | Builds the ASP.NET Core host |
+| `Startup` | `HoneyGain.Orchestrator/Startup.cs` | Registers services, configures middleware, creates stores |
+| `ServiceCollectionExtensions` | `HoneyGain.Orchestrator/ServiceCollectionExtensions.cs` | DI wiring and configuration binding |
 
 ### Composition details (`ServiceCollectionExtensions.AddCustomServices`)
 
@@ -23,7 +23,7 @@ No dependency-injection container beyond `Microsoft.Extensions.DependencyInjecti
 
 ## Presentation
 
-API controllers (`HoneygainGatherersOrchestrator.Api.Controllers`) depend on service interfaces only:
+API controllers (`HoneyGain.Orchestrator.Api.Controllers`) depend on service interfaces only:
 
 | Controller | Route | Methods | Auth key |
 |------------|-------|---------|----------|
@@ -36,8 +36,8 @@ Each controller action uses `NuciApiController.ProcessRequest(request, func, aut
 
 | Service | File | Key behaviour |
 |---------|------|---------------|
-| `AccountService` | `HoneygainGatherersOrchestrator/Service/AccountService.cs` | Adds an account with a server-generated identifier (`Guid.NewGuid()`); clients never supply the account identifier. |
-| `DeviceService` | `HoneygainGatherersOrchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates devices (`CreateDevice`, rejects duplicates with `ArgumentException`); changes links and settings of existing devices; rejects missing accounts and devices with `KeyNotFoundException`; validates device settings. |
+| `AccountService` | `HoneyGain.Orchestrator/Service/AccountService.cs` | Adds an account with a server-generated identifier (`Guid.NewGuid()`); clients never supply the account identifier. |
+| `DeviceService` | `HoneyGain.Orchestrator/Service/DeviceService.cs` | Retrieves account by device name; creates devices (`CreateDevice`, rejects duplicates with `ArgumentException`); changes links and settings of existing devices; rejects missing accounts and devices with `KeyNotFoundException`; validates device settings. |
 
 ### Link semantics
 

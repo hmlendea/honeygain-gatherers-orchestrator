@@ -23,7 +23,7 @@
 
 ## Mapping
 
-The mapping extensions live under `HoneygainGatherersOrchestrator.Service.Mapping`:
+The mapping extensions live under `HoneyGain.Orchestrator.Service.Mapping`:
 
 - `AccountMappingExtensions`: `ToServiceModel`, `ToDataObject`, `ToServiceModels`, `ToDataObjects`
 - `DeviceMappingExtensions`: `ToServiceModel`, `ToDataObject`, `ToServiceModels`, `ToDataObjects`

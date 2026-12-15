@@ -1,6 +1,6 @@
 [![Donate](https://img.shields.io/badge/-%E2%99%A5%20Donate-%23ff69b4)](https://hmlendea.go.ro/fund.html)
 
-# Contributing to Honeygain Gatherers Orchestrator
+# Contributing to HoneyGain Orchestrator
 
 This document covers the guidelines and processes for contributing to this project, including how to report issues, suggest enhancements, submit code changes, and follow project standards.
 
@@ -42,8 +42,8 @@ This document covers the guidelines and processes for contributing to this proje
 
 ```bash
 # Clone the repository
-git clone https://github.com/hmlendea/honeygain-gatherers-orchestrator.git
-cd honeygain-gatherers-orchestrator
+git clone https://github.com/hmlendea/honeygain-orchestrator.git
+cd honeygain-orchestrator
 
 # Install dependencies
 dotnet restore
@@ -79,7 +79,7 @@ Follow the project's coding standards:
 dotnet test
 
 # Run a specific test project
-dotnet test HoneygainGatherersOrchestrator.UnitTests
+dotnet test HoneyGain.Orchestrator.UnitTests
 ```
 
 ### Documentation

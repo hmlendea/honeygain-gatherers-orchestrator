@@ -23,9 +23,9 @@ Serve safe, authenticated lookup of the HoneyGain account linked to a named devi
 
 | Location | Role |
 |----------|------|
-| `HoneygainGatherersOrchestrator/Program.cs` | ASP.NET Core host bootstrap |
-| `HoneygainGatherersOrchestrator/Startup.cs` | Service registration, middleware pipeline, store initialisation |
-| `HoneygainGatherersOrchestrator/ServiceCollectionExtensions.cs` | Configuration binding, DI registration |
+| `HoneyGain.Orchestrator/Program.cs` | ASP.NET Core host bootstrap |
+| `HoneyGain.Orchestrator/Startup.cs` | Service registration, middleware pipeline, store initialisation |
+| `HoneyGain.Orchestrator/ServiceCollectionExtensions.cs` | Configuration binding, DI registration |
 
 ## Key processes
 
