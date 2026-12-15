@@ -31,6 +31,7 @@ Interface: `IDeviceService`.
 | `ChangeDeviceAccount` | `string name`, `ChangeDeviceAccountRequest` | `void` | Relinks an existing device; validates device and account existence. |
 | `GetDeviceSettings` | `string name` | `GetDeviceSettingsResponse` | Case-insensitive device lookup; returns the stored collecting settings. |
 | `ChangeDeviceSettings` | `string name`, `DeviceSettingsRequest` | `void` | Updates the settings of an existing device; only supplied settings are changed; validates the resulting settings. |
+| `UpdatePotLastOpenedAt` | `string email`, `UpdatePotLastOpenedAtRequest` | `void` | Updates the pot last-opened timestamp of an existing account. |
 
 ### Failure paths
 
@@ -44,5 +45,5 @@ Interface: `IDeviceService`.
 ## Shared helpers
 
 - Mapping extensions (`AccountMappingExtensions`, `DeviceMappingExtensions`, `DeviceSettingsMappingExtensions`) convert between data objects (`DataAccess.DataObjects`) and domain models (`Service.Models`) — internal, static methods.
-- Logging keys (`MyLogInfoKey.AccountId`, `Email`, `DeviceId`, `DeviceName`, `Count`) and operations (`MyOperation.AddAccount`, `GetAccountByDevice`, `ChangeDeviceAccount`, `CreateDevice`, `GetDeviceSettings`, `ChangeDeviceSettings`) are emitted by each service call.
+- Logging keys (`MyLogInfoKey.AccountId`, `Email`, `DeviceId`, `DeviceName`, `Count`) and operations (`MyOperation.AddAccount`, `GetAccountByDevice`, `ChangeDeviceAccount`, `CreateDevice`, `GetDeviceSettings`, `ChangeDeviceSettings`, `UpdatePotLastOpenedAt`) are emitted by each service call.
 - `DeviceSettings.Validate` rejects a non-positive retry interval, a battery level limit outside `1`–`100`, and blank Wi-Fi SSID blacklist entries.

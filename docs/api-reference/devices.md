@@ -67,7 +67,8 @@ Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
   "name": "collector-alpha",
   "accountId": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
   "email": "ilarion.pintilie@nucilandia.ro",
-  "password": "P@ssw0rd!"
+  "password": "P@ssw0rd!",
+  "potLastOpenedAt": "2023-02-14T00:00:00Z"
 }
 ```
 
@@ -80,7 +81,7 @@ Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
 
 ### Behaviour summary
 
-Case-insensitive device-name lookup; returns the linked account's identifier, e-mail, and password. Password is returned as part of the document model — treated as client-confidential.
+Case-insensitive device-name lookup; returns the linked account's identifier, e-mail, password, and pot-last-opened timestamp (`null` when the pot has not been opened yet). Password is returned as part of the document model — treated as client-confidential.
 
 ### Flow references
 

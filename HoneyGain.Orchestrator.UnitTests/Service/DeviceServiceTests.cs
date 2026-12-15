@@ -32,6 +32,9 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
 
         private static readonly string AccountPassword = "P@ssw0rd!";
 
+        private static readonly DateTimeOffset PotLastOpenedAt =
+            DateTimeOffset.Parse("2023-02-14T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+
         private static readonly string OtherAccountEmail = "solaire@example.org";
 
         private static readonly int RetryIntervalMinutes = 15;
@@ -82,6 +85,9 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
             Assert.That(
                 response.Password,
                 Is.EqualTo(AccountPassword));
+            Assert.That(
+                response.PotLastOpenedAt,
+                Is.EqualTo(PotLastOpenedAt));
         }
 
         [Test]
@@ -430,7 +436,8 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
         {
             Id = identifier,
             Email = AccountEmail,
-            Password = AccountPassword
+            Password = AccountPassword,
+            PotLastOpenedAt = PotLastOpenedAt
         };
 
         private static AccountDataObject BuildAccountDataObject(Guid identifier, string email) => new()

@@ -52,6 +52,7 @@ HoneyGain Orchestrator is an authenticated ASP.NET Core API that stores HoneyGai
 - Link device names to accounts through GUID identifiers.
 - Retrieve the accounts linked to a device by its name.
 - Reassign a device to a different account, or link a previously unknown device to an account.
+- Record when the pot of an account was last opened.
 - Enforce that a device is linked to exactly one account while several devices may share the same account.
 - Persist all accounts and device links in configurable local JSON stores without an external database.
 - Store per-device collecting settings: retry interval, permitted networks, battery level limit, roaming policy, and Wi-Fi SSID blacklist.
@@ -61,6 +62,7 @@ HoneyGain Orchestrator is an authenticated ASP.NET Core API that stores HoneyGai
 - **Collector fleet management:** Link each physical or virtual device to the HoneyGain accounts it should operate with.
 - **Account rotation:** Reassign a device to another account without renaming the device.
 - **Read-only clients:** Let authorised collector clients fetch the accounts linked to a named device.
+- **Pot tracking:** Record when an account's pot was last opened so scheduling can avoid opening it again too soon.
 
 ## 🚀 Usage
 
@@ -80,10 +82,11 @@ Use the HTTP or HTTPS URL emitted by ASP.NET Core. All request and response bodi
 | `POST` | `/Devices` | Administrator API key | Create a device |
 | `GET` | `/Devices/{name}` | User API key | Retrieve the account linked to a device |
 | `PUT` | `/Devices/{name}/account` | Administrator API key | Change the account linked to a device |
+| `PUT` | `/Accounts/{email}/pot-last-opened-at` | Administrator API key | Record when the pot of an account was last opened |
 | `GET` | `/Devices/{name}/settings` | User API key | Retrieve the collecting settings of a device |
 | `PUT` | `/Devices/{name}/settings` | Administrator API key | Change the collecting settings of a device |
 
-The `POST /Devices` route creates a device, while the `PUT` routes update the link or the collecting settings of an existing device.
+The `POST /Devices` route creates a device, while the `PUT` routes update the link or the collecting settings of an existing device and the pot last-opened timestamp of an existing account.
 
 ## 📦 Installation
 

@@ -27,5 +27,17 @@ namespace HoneyGain.Orchestrator.Api.Controllers
         [HttpPost]
         public ActionResult Post([FromBody] AddAccountRequest request)
             => ProcessRequest(request, () => service.AddAccount(request), adminAuthorisation);
+
+        /// <summary>
+        /// Updates the date and time at which the pot was last opened for an account.
+        /// </summary>
+        /// <param name="email">The account e-mail address.</param>
+        /// <param name="request">The request containing the new pot last-opened timestamp.</param>
+        /// <returns>The action result.</returns>
+        [HttpPut("{email}/pot-last-opened-at")]
+        public ActionResult PutPotLastOpenedAt(
+            [FromRoute] string email,
+            [FromBody] UpdatePotLastOpenedAtRequest request)
+            => ProcessRequest(request, () => service.UpdatePotLastOpenedAt(email, request), adminAuthorisation);
     }
 }

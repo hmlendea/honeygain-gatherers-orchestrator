@@ -10,9 +10,11 @@
 
 ## Unit tests
 
-`AccountServiceTests` (1 test):
+`AccountServiceTests` (3 tests):
 
 - `GivenANewAccount_WhenAddingAccount_ThenTheAccountIsStoredWithAServerGeneratedIdentifier`
+- `GivenAnExistingAccount_WhenUpdatingThePotLastOpenedAt_ThenTheAccountIsUpdated`
+- `GivenAMissingAccount_WhenUpdatingThePotLastOpenedAt_ThenAKeyNotFoundExceptionIsThrown`
 
 `DeviceServiceTests` (20 tests):
 
@@ -41,7 +43,7 @@ Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are 
 
 ## Integration tests
 
-`ApiTests` (19 tests), each isolates a fresh `HoneyGainOrchestratorFactory` with a temporary data directory:
+`ApiTests` (22 tests), each isolates a fresh `HoneyGainOrchestratorFactory` with a temporary data directory:
 
 - `GivenANewAccount_WhenCreatingIt_ThenTheRequestSucceeds`
 - `GivenAAccountLinkedToADevice_WhenGettingByName_ThenTheAccountsAreReturned`
@@ -62,6 +64,9 @@ Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are 
 - `GivenANonPositiveRetryInterval_WhenChangingTheSettings_ThenTheRequestIsRejected`
 - `GivenABatteryLevelLimitOutsideTheAcceptedRange_WhenChangingTheSettings_ThenTheRequestIsRejected`
 - `GivenAnUnsupportedCollectingNetwork_WhenChangingTheSettings_ThenTheRequestIsRejected`
+- `GivenAnAccount_WhenUpdatingThePotLastOpenedAt_ThenTheTimestampIsReflected`
+- `GivenAMissingAccount_WhenUpdatingThePotLastOpenedAt_ThenTheRequestIsNotFound`
+- `GivenTheUserApiKey_WhenUpdatingThePotLastOpenedAt_ThenTheRequestIsRejected`
 
 `HoneyGainOrchestratorFactory` overrides configuration with in-memory settings (`securitySettings`, `dataStoreSettings`, `nuciLoggerSettings`) and a temporary directory, and deletes that directory on dispose. Requests carry `X-Client-ID`, `X-Request-ID`, `X-Timestamp`, and `X-Forwarded-For`.
 

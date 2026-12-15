@@ -8,8 +8,8 @@ Two shared API keys are recognised:
 
 | Key | Used by |
 |-----|---------|
-| `securitySettings:administratorApiKey` | `POST /Accounts`, `POST /Devices`, `PUT /Devices/{name}/account` |
-| `securitySettings:userApiKey` | `GET /Devices/{name}` |
+| `securitySettings:administratorApiKey` | `POST /Accounts`, `POST /Devices`, `PUT /Devices/{name}/account`, `PUT /Accounts/{email}/pot-last-opened-at`, `PUT /Devices/{name}/settings` |
+| `securitySettings:userApiKey` | `GET /Devices/{name}`, `GET /Devices/{name}/settings` |
 
 Requests supply the key through the `Authorization` header; Nuci API accepts a bare key or `Bearer <key>`.
 

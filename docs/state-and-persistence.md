@@ -27,6 +27,7 @@ NuciDAL repositories load the JSON file lazily, apply in-memory mutations, and p
 - `DeviceService.GetAccountByDevice` performs read-only `Find` and `Get`.
 - `DeviceService.GetDeviceSettings` performs a read-only `Find`.
 - `DeviceService.ChangeDeviceSettings` replaces the settings of an existing device, then calls `Update` and `SaveChanges`.
+- `AccountService.UpdatePotLastOpenedAt` updates the pot last-opened timestamp of an existing account, then calls `Update` and `SaveChanges`.
 
 ## Consistency
 

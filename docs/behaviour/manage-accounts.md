@@ -7,11 +7,13 @@
 - Retrieve the account linked to a device by its name (`GET /Devices/{name}`).
 - Create a device (`POST /Devices`).
 - Change a device's account link (`PUT /Devices/{name}/account`).
+- Record when the pot of an account was last opened (`PUT /Accounts/{email}/pot-last-opened-at`).
 - Read and change a device's collecting settings (`GET`/`PUT /Devices/{name}/settings`).
 
 ## Rules
 
 - Account identifiers are server-generated; clients never supply them.
+- The pot last-opened timestamp is stored on the account; an unknown account yields `404` and the timestamp may be cleared by omitting it.
 - A device name is case-insensitively unique; `POST /Devices` rejects duplicates (400) and `PUT /Devices/{name}/account` relinks an existing device in place.
 - An account must exist before a device can link to it (404 otherwise).
 - Device creation happens only through `POST /Devices`; `PUT` never creates a device.
@@ -26,6 +28,7 @@
 | `POST /Devices` | Administrator |
 | `GET /Devices/{name}` | User |
 | `PUT /Devices/{name}/account` | Administrator |
+| `PUT /Accounts/{email}/pot-last-opened-at` | Administrator |
 | `GET /Devices/{name}/settings` | User |
 | `PUT /Devices/{name}/settings` | Administrator |
 

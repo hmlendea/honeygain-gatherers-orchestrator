@@ -9,6 +9,7 @@
 | `Id` | `Guid` | Primary identifier (from `EntityBase<Guid>`) |
 | `Email` | `string` | HoneyGain e-mail, required |
 | `Password` | `string` | HoneyGain password, required; stored in plain text |
+| `PotLastOpenedAt` | `DateTimeOffset?` | Date and time at which the pot was last opened; `null` when it has not been opened yet, and for accounts stored before this field existed |
 
 ### `DeviceDataObject` / `Device`
 
@@ -41,6 +42,7 @@ erDiagram
         guid Id PK
         string Email
         string Password
+        datetime PotLastOpenedAt
     }
     DEVICE {
         guid Id PK
@@ -67,13 +69,13 @@ erDiagram
 |-------|------|-----------|
 | Persistence | `AccountDataObject`, `DeviceDataObject`, `DeviceSettingsDataObject` | `HoneyGain.Orchestrator.DataAccess.DataObjects` |
 | Domain | `Account`, `Device`, `DeviceSettings`, `CollectingNetwork` | `HoneyGain.Orchestrator.Service.Models` |
-| Transport | `AddAccountRequest`, `ChangeDeviceAccountRequest`, `DeviceSettingsRequest`, `GetAccountByDeviceResponse`, `GetDeviceSettingsResponse` | `HoneyGain.Orchestrator.Api.*` |
+| Transport | `AddAccountRequest`, `ChangeDeviceAccountRequest`, `UpdatePotLastOpenedAtRequest`, `DeviceSettingsRequest`, `GetAccountByDeviceResponse`, `GetDeviceSettingsResponse` | `HoneyGain.Orchestrator.Api.*` |
 
 Mapping between persistence and domain is done exclusively through `AccountMappingExtensions`, `DeviceMappingExtensions`, and `DeviceSettingsMappingExtensions` (`ToServiceModel`, `ToDataObject`, and plural variants).
 
 ## JSON shape
 
-Files are arrays of objects serialised by NuciDAL. Key names follow the C# property names unless overridden — `AccountDataObject`, `DeviceDataObject`, and `DeviceSettingsDataObject` have no `JsonPropertyName` overrides, so the persisted keys are `Id`, `Email`, `Password`, `Name`, `AccountId`, and a nested `Settings` object with `RetryIntervalMinutes`, `CollectingNetwork`, `BatteryLevelLimit`, `AllowCollectingOnMobileDataWhileRoaming`, and `WifiSsidBlacklist`.
+Files are arrays of objects serialised by NuciDAL. Key names follow the C# property names unless overridden — `AccountDataObject`, `DeviceDataObject`, and `DeviceSettingsDataObject` have no `JsonPropertyName` overrides, so the persisted keys are `Id`, `Email`, `Password`, `PotLastOpenedAt`, `Name`, `AccountId`, and a nested `Settings` object with `RetryIntervalMinutes`, `CollectingNetwork`, `BatteryLevelLimit`, `AllowCollectingOnMobileDataWhileRoaming`, and `WifiSsidBlacklist`.
 
 ## Persistence detail
 

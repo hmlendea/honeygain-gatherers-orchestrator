@@ -60,7 +60,8 @@ namespace HoneyGain.Orchestrator.Service
                     Name = device.Name,
                     AccountId = account.Id,
                     Email = account.Email,
-                    Password = account.Password
+                    Password = account.Password,
+                    PotLastOpenedAt = account.PotLastOpenedAt
                 };
             }
             catch (Exception exception)
