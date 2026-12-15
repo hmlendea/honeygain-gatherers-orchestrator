@@ -7,11 +7,11 @@
 | Accounts | `dataStoreSettings:accountStorePath` | `Data/accounts.json` | `IFileRepository<Guid, AccountDataObject>` |
 | Devices | `dataStoreSettings:deviceStorePath` | `Data/devices.json` | `IFileRepository<Guid, DeviceDataObject>` |
 
-Both are implemented by NuciDAL `JsonRepository<Guid, TDataObject>` (see `HoneygainGatherersOrchestrator.ServiceCollectionExtensions.AddCustomServices`).
+Both are implemented by NuciDAL `JsonRepository<Guid, TDataObject>` (see `HoneyGain.Orchestrator.ServiceCollectionExtensions.AddCustomServices`).
 
 ## Initialisation
 
-`HoneygainGatherersOrchestrator.Startup.CreateStoreIfMissing` runs once per store during `Startup.Configure`:
+`HoneyGain.Orchestrator.Startup.CreateStoreIfMissing` runs once per store during `Startup.Configure`:
 
 1. Rejects a blank path (`ArgumentException.ThrowIfNullOrWhiteSpace`.
 2. Creates the containing directory when absent.

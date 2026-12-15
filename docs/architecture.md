@@ -11,7 +11,7 @@ Api → Service → DataAccess / NuciDAL
 Mapping (extensions) bridges DataAccess ↔ Service.Models
 ```
 
-Enforced by `HoneygainGatherersOrchestrator.ArchitectureTests`:
+Enforced by `HoneyGain.Orchestrator.ArchitectureTests`:
 
 | Rule | Test |
 |------|------|
@@ -23,9 +23,9 @@ Enforced by `HoneygainGatherersOrchestrator.ArchitectureTests`:
 
 ## Composition root
 
-- `HoneygainGatherersOrchestrator.Program` builds the host with `Startup`.
-- `HoneygainGatherersOrchestrator.Startup.ConfigureServices` registers controllers and calls `AddConfigurations` + `AddCustomServices`.
-- `HoneygainGatherersOrchestrator.Startup.Configure` creates missing stores, then composes the middleware pipeline.
+- `HoneyGain.Orchestrator.Program` builds the host with `Startup`.
+- `HoneyGain.Orchestrator.Startup.ConfigureServices` registers controllers and calls `AddConfigurations` + `AddCustomServices`.
+- `HoneyGain.Orchestrator.Startup.Configure` creates missing stores, then composes the middleware pipeline.
 
 See [components/host-and-composition.md](./components/host-and-composition.md).
 

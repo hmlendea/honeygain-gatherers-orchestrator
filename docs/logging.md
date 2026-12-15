@@ -2,7 +2,7 @@
 
 ## Framework
 
-NuciLog (`NuciLog.NuciLogger`) implements `NuciLog.Core.ILogger` and is registered as a singleton in `HoneygainGatherersOrchestrator.ServiceCollectionExtensions.AddCustomServices`.
+NuciLog (`NuciLog.NuciLogger`) implements `NuciLog.Core.ILogger` and is registered as a singleton in `HoneyGain.Orchestrator.ServiceCollectionExtensions.AddCustomServices`.
 
 ## Configuration
 
@@ -15,7 +15,7 @@ NuciLog (`NuciLog.NuciLogger`) implements `NuciLog.Core.ILogger` and is register
 
 ## Operations
 
-Defined in `HoneygainGatherersOrchestrator.Logging.MyOperation`:
+Defined in `HoneyGain.Orchestrator.Logging.MyOperation`:
 
 - `AddAccount`
 - `GetAccountByDevice`
@@ -25,7 +25,7 @@ Every service call logs `OperationStatus.Started`, `OperationStatus.Success`, or
 
 ## Structured fields
 
-Defined in `HoneygainGatherersOrchestrator.Logging.MyLogInfoKey`:
+Defined in `HoneyGain.Orchestrator.Logging.MyLogInfoKey`:
 
 | Key | Sensitivity |
 |-----|-------------|

@@ -1,15 +1,15 @@
-# Honeygain Gatherers Orchestrator repository documentation
+# HoneyGain Orchestrator repository documentation
 
 ## Repository summary
 
-**Honeygain-gatherers-orchestrator** is an authenticated ASP.NET Core REST API that stores HoneyGain account credentials (e-mail address plus password) and maintains the association between device names and those accounts. Each account and device is identified by a `Guid`. A device may be linked to only one account, while several devices may share the same account. Each device also carries collecting settings: retry interval, permitted networks, battery level limit, roaming permission, and a Wi-Fi SSID blacklist. State is persisted in local JSON files through NuciDAL, with no external database.
+**Honeygain Orchestrator** is an authenticated ASP.NET Core REST API that stores HoneyGain account credentials (e-mail address plus password) and maintains the association between device names and those accounts. Each account and device is identified by a `Guid`. A device may be linked to only one account, while several devices may share the same account. Each device also carries collecting settings: retry interval, permitted networks, battery level limit, roaming permission, and a Wi-Fi SSID blacklist. State is persisted in local JSON files through NuciDAL, with no external database.
 
 The repository splits code into four projects:
 
-- `HoneygainGatherersOrchestrator` — ASP.NET Core web application (API controllers, services, configuration, logging, data objects)
-- `HoneygainGatherersOrchestrator.UnitTests` — NUnit service-level tests
-- `HoneygainGatherersOrchestrator.IntegrationTests` — NUnit API integration tests against `Microsoft.AspNetCore.Mvc.Testing`
-- `HoneygainGatherersOrchestrator.ArchitectureTests` — ArchUnit.NET source-file conventions and dependency rules
+- `HoneyGain.Orchestrator` — ASP.NET Core web application (API controllers, services, configuration, logging, data objects)
+- `HoneyGain.Orchestrator.UnitTests` — NUnit service-level tests
+- `HoneyGain.Orchestrator.IntegrationTests` — NUnit API integration tests against `Microsoft.AspNetCore.Mvc.Testing`
+- `HoneyGain.Orchestrator.ArchitectureTests` — ArchUnit.NET source-file conventions and dependency rules
 
 ## Root document map
 

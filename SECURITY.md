@@ -1,6 +1,6 @@
 # Security Policy
 
-This policy describes how to report suspected vulnerabilities in Honeygain Gatherers Orchestrator and which releases receive security maintenance.
+This policy describes how to report suspected vulnerabilities in HoneyGain Orchestrator and which releases receive security maintenance.
 
 ## 📑 Table of Contents
 
@@ -28,7 +28,7 @@ Use this table to indicate which project versions currently receive security mai
 Please do not disclose suspected vulnerabilities publicly before maintainers have had an opportunity to validate and remediate them.
 
 To report a vulnerability:
-- [GitHub Security Advisories](https://github.com/hmlendea/honeygain-gatherers-orchestrator/security/advisories)
+- [GitHub Security Advisories](https://github.com/hmlendea/honeygain-orchestrator/security/advisories)
 - Contact the maintainers directly
 
 ## 📌 Scope
@@ -59,7 +59,7 @@ This repository runs automated security scans on every push, pull request, and w
 - **Vulnerable packages** lists direct and transitive NuGet dependencies with known vulnerabilities.
 - **CodeQL analysis** performs static analysis of the C# sources for security issues.
 
-Results are published to the [Security](https://github.com/hmlendea/honeygain-gatherers-orchestrator/security) tab and the [Actions](https://github.com/hmlendea/honeygain-gatherers-orchestrator/actions/workflows/security.yml) workflow page.
+Results are published to the [Security](https://github.com/hmlendea/honeygain-orchestrator/security) tab and the [Actions](https://github.com/hmlendea/honeygain-orchestrator/actions/workflows/security.yml) workflow page.
 
 ## 🧾 Safe Harbour
 

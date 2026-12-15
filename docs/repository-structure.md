@@ -1,7 +1,7 @@
 # Repository structure
 
 ```
-HoneygainGatherersOrchestrator/
+HoneyGain.Orchestrator/
 ├── Api/
 │   ├── Controllers/
 │   │   ├── AccountsController.cs     POST /Accounts
@@ -43,9 +43,9 @@ HoneygainGatherersOrchestrator/
 
 | Project | Contents |
 |---------|----------|
-| `HoneygainGatherersOrchestrator.UnitTests` | `Service/AccountServiceTests`, `Service/DeviceServiceTests` |
-| `HoneygainGatherersOrchestrator.IntegrationTests` | `ApiTests`, `HoneygainGatherersOrchestratorFactory` |
-| `HoneygainGatherersOrchestrator.ArchitectureTests` | Fitness, project-convention, semantic, source-file, test-source checks |
+| `HoneyGain.Orchestrator.UnitTests` | `Service/AccountServiceTests`, `Service/DeviceServiceTests` |
+| `HoneyGain.Orchestrator.IntegrationTests` | `ApiTests`, `HoneyGainOrchestratorFactory` |
+| `HoneyGain.Orchestrator.ArchitectureTests` | Fitness, project-convention, semantic, source-file, test-source checks |
 
 ## Runtime data
 

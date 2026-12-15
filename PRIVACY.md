@@ -1,6 +1,6 @@
 # Privacy and Personal Data
 
-This document describes how Honeygain Gatherers Orchestrator handles personal data when it is deployed and operated, whether by the project maintainers or by a self-hosted operator.
+This document describes how HoneyGain Orchestrator handles personal data when it is deployed and operated, whether by the project maintainers or by a self-hosted operator.
 
 ## 📑 Table of Contents
 
@@ -19,11 +19,11 @@ This document describes how Honeygain Gatherers Orchestrator handles personal da
 
 ## 🔎 What This Document Covers
 
-This document describes how Honeygain Gatherers Orchestrator at https://github.com/hmlendea/honeygain-gatherers-orchestrator manages personal data. It covers the application conduct and verified integrations described below. Where the software is self-hosted, the instance operator may have separate responsibilities described below.
+This document describes how HoneyGain Orchestrator at https://github.com/hmlendea/honeygain-orchestrator manages personal data. It covers the application conduct and verified integrations described below. Where the software is self-hosted, the instance operator may have separate responsibilities described below.
 
 ## 🏠 Self-Hosted Deployments
 
-Honeygain Gatherers Orchestrator is designed to be self-hosted. This document describes the data handling performed by the application itself; a self-hosted instance operator controls the instance's configuration, local storage, logs, backups, access controls, preservation, and request handling, because the project does not directly control those functions once the software is deployed.
+HoneyGain Orchestrator is designed to be self-hosted. This document describes the data handling performed by the application itself; a self-hosted instance operator controls the instance's configuration, local storage, logs, backups, access controls, preservation, and request handling, because the project does not directly control those functions once the software is deployed.
 
 The application does not send stored accounts, device links, or telemetry to the project maintainers. Any data that leaves a self-hosted instance depends on the operator's hosting, reverse proxy, and monitoring choices.
 
@@ -70,7 +70,7 @@ The original maintainers are not responsible for changes, modifications, or priv
 
 ## 🔄 Document Changes
 
-Update this document when application data processes, storage, integrations, or deployment responsibilities change. The current version is published at [PRIVACY.md](https://github.com/hmlendea/honeygain-gatherers-orchestrator/blob/master/PRIVACY.md).
+Update this document when application data processes, storage, integrations, or deployment responsibilities change. The current version is published at [PRIVACY.md](https://github.com/hmlendea/honeygain-orchestrator/blob/master/PRIVACY.md).
 
 ## 📬 Contact
 

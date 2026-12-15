@@ -22,7 +22,7 @@ The Nuci API middleware requires `X-Client-ID`, `X-Request-ID` (uppercase GUID),
 
 ## Why is the password in the response?
 
-`GET /Devices/{name}` returns the linked account's credentials so the gatherer can authenticate; treat responses as confidential.
+`GET /Devices/{name}` returns the linked account's credentials so the collector can authenticate; treat responses as confidential.
 
 ## Why is the route not `/api/accounts`?
 

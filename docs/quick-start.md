@@ -8,14 +8,14 @@
 ## Clone and restore
 
 ```bash
-git clone https://github.com/hmlendea/honeygain-gatherers-orchestrator.git
-cd honeygain-gatherers-orchestrator
+git clone https://github.com/hmlendea/honeygain-orchestrator.git
+cd honeygain-orchestrator
 dotnet restore
 ```
 
 ## Configure
 
-Copy placeholder values in `HoneygainGatherersOrchestrator/appsettings.json` and replace the API keys with real secrets, or supply them through environment variables (for example `SecuritySettings__AdministratorApiKey`).
+Copy placeholder values in `HoneyGain.Orchestrator/appsettings.json` and replace the API keys with real secrets, or supply them through environment variables (for example `SecuritySettings__AdministratorApiKey`).
 
 Required settings:
 
@@ -35,7 +35,7 @@ dotnet build
 ## Run
 
 ```bash
-dotnet run --project HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj
+dotnet run --project HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj
 ```
 
 The API listens on the ASP.NET Core default URLs and projects the endpoints:

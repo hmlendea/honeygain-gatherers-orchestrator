@@ -2,7 +2,7 @@
 
 ## AccountService
 
-File: `HoneygainGatherersOrchestrator/Service/AccountService.cs`
+File: `HoneyGain.Orchestrator/Service/AccountService.cs`
 
 Interface: `IAccountService` (same file namespace, colocated).
 
@@ -20,7 +20,7 @@ Interface: `IAccountService` (same file namespace, colocated).
 
 ## DeviceService
 
-File: `HoneygainGatherersOrchestrator/Service/DeviceService.cs`
+File: `HoneyGain.Orchestrator/Service/DeviceService.cs`
 
 Interface: `IDeviceService`.
 

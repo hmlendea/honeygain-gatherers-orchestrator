@@ -12,7 +12,7 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`.
 
 | Parameter | Type | Constraints | Example |
 |-----------|------|-------------|---------|
-| Body `name` | `string` | required | `gatherer-alpha` |
+| Body `name` | `string` | required | `collector-alpha` |
 | Body `email` | `string` | required | `ilarion.pintilie@nucilandia.ro` |
 | Body `settings` | `object` | optional; omitted settings use their defaults | see [settings fields](#settings-fields) |
 
@@ -54,7 +54,7 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<userApiKey>)`.
 
 | Parameter | Type | Constraints | Example |
 |-----------|------|-------------|---------|
-| Path `name` | `string` | required | `gatherer-alpha` |
+| Path `name` | `string` | required | `collector-alpha` |
 
 Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
 
@@ -64,7 +64,7 @@ Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
 ```json
 {
   "deviceId": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-  "name": "gatherer-alpha",
+  "name": "collector-alpha",
   "accountId": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
   "email": "ilarion.pintilie@nucilandia.ro",
   "password": "P@ssw0rd!"
@@ -96,7 +96,7 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`.
 
 | Parameter | Type | Constraints | Example |
 |-----------|------|-------------|---------|
-| Path `name` | `string` | required | `gatherer-alpha` |
+| Path `name` | `string` | required | `collector-alpha` |
 | Body `email` | `string` | required | `ilarion.pintilie@nucilandia.ro` |
 
 Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
@@ -130,7 +130,7 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<userApiKey>)`.
 
 | Parameter | Type | Constraints | Example |
 |-----------|------|-------------|---------|
-| Path `name` | `string` | required | `gatherer-alpha` |
+| Path `name` | `string` | required | `collector-alpha` |
 
 Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
 
@@ -171,7 +171,7 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`.
 
 | Parameter | Type | Constraints | Example |
 |-----------|------|-------------|---------|
-| Path `name` | `string` | required | `gatherer-alpha` |
+| Path `name` | `string` | required | `collector-alpha` |
 | Body `retryIntervalMinutes` | `int` | optional; positive | `15` |
 | Body `collectingNetwork` | `string` | optional; `Wifi`, `MobileData`, or `Any` (case-insensitive) | `Wifi` |
 | Body `batteryLevelLimit` | `int` | optional; between `1` and `100` | `80` |

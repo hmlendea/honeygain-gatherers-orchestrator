@@ -1,11 +1,11 @@
 [![Donate](https://img.shields.io/badge/-%E2%99%A5%20Donate-%23ff69b4)](https://hmlendea.go.ro/fund.html)
-[![Build Status](https://github.com/hmlendea/honeygain-gatherers-orchestrator/actions/workflows/dotnet.yml/badge.svg)](https://github.com/hmlendea/honeygain-gatherers-orchestrator/actions/workflows/dotnet.yml)
-[![Security Scan](https://github.com/hmlendea/honeygain-gatherers-orchestrator/actions/workflows/security.yml/badge.svg)](https://github.com/hmlendea/honeygain-gatherers-orchestrator/actions/workflows/security.yml)
-[![License](https://img.shields.io/github/license/hmlendea/honeygain-gatherers-orchestrator)](https://github.com/hmlendea/honeygain-gatherers-orchestrator/blob/master/LICENSE)
+[![Build Status](https://github.com/hmlendea/honeygain-orchestrator/actions/workflows/dotnet.yml/badge.svg)](https://github.com/hmlendea/honeygain-orchestrator/actions/workflows/dotnet.yml)
+[![Security Scan](https://github.com/hmlendea/honeygain-orchestrator/actions/workflows/security.yml/badge.svg)](https://github.com/hmlendea/honeygain-orchestrator/actions/workflows/security.yml)
+[![License](https://img.shields.io/github/license/hmlendea/honeygain-orchestrator)](https://github.com/hmlendea/honeygain-orchestrator/blob/master/LICENSE)
 
-# Honeygain Gatherers Orchestrator
+# HoneyGain Orchestrator
 
-Honeygain Gatherers Orchestrator is an authenticated ASP.NET Core API that stores HoneyGain accounts and links device names to them. Each account and device is identified by a GUID, a device may only be linked to a single account, and several devices may share the same account. All state is persisted in local JSON files.
+HoneyGain Orchestrator is an authenticated ASP.NET Core API that stores HoneyGain accounts and links device names to them. Each account and device is identified by a GUID, a device may only be linked to a single account, and several devices may share the same account. All state is persisted in local JSON files.
 
 ## 📑 Table of Contents
 
@@ -58,16 +58,16 @@ Honeygain Gatherers Orchestrator is an authenticated ASP.NET Core API that store
 
 ## 🎯 Use Cases
 
-- **Gatherer fleet management:** Link each physical or virtual device to the HoneyGain accounts it should operate with.
+- **Collector fleet management:** Link each physical or virtual device to the HoneyGain accounts it should operate with.
 - **Account rotation:** Reassign a device to another account without renaming the device.
-- **Read-only clients:** Let authorised gatherer clients fetch the accounts linked to a named device.
+- **Read-only clients:** Let authorised collector clients fetch the accounts linked to a named device.
 
 ## 🚀 Usage
 
 Configure the service as described in [Configuration](#configuration), then start it from the repository root:
 
 ```bash
-dotnet run --project HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj
+dotnet run --project HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj
 ```
 
 Use the HTTP or HTTPS URL emitted by ASP.NET Core. All request and response bodies use JSON, and every client must supply the applicable API key and the mandatory security headers.
@@ -87,7 +87,7 @@ The `POST /Devices` route creates a device, while the `PUT` routes update the li
 
 ## 📦 Installation
 
-[![Obtain it from GitHub](https://raw.githubusercontent.com/hmlendea/readme-assets/master/badges/stores/github.png)](https://github.com/hmlendea/honeygain-gatherers-orchestrator/releases)
+[![Obtain it from GitHub](https://raw.githubusercontent.com/hmlendea/readme-assets/master/badges/stores/github.png)](https://github.com/hmlendea/honeygain-orchestrator/releases)
 
 ### Manual Installation
 
@@ -95,13 +95,13 @@ Download the archive for the target runtime from the latest GitHub release and e
 
 ## ⚙️ Configuration
 
-The application is configured through `HoneygainGatherersOrchestrator/appsettings.json` and the standard ASP.NET Core configuration providers.
+The application is configured through `HoneyGain.Orchestrator/appsettings.json` and the standard ASP.NET Core configuration providers.
 
 ### Configuration Files
 
 | File | Scope | Purpose |
 |------|-------|---------|
-| `HoneygainGatherersOrchestrator/appsettings.json` | Application | API keys, JSON store paths, and logging |
+| `HoneyGain.Orchestrator/appsettings.json` | Application | API keys, JSON store paths, and logging |
 
 ### Settings
 
@@ -126,17 +126,17 @@ Every request must be authorised with an API key supplied through the `Authoriza
 | Role or Scope | Access | Intended Audience |
 |---------------|--------|-------------------|
 | Administrator API key | Create accounts and change device links | Operators and provisioning tools |
-| User API key | Read the accounts linked to a device | Gatherer clients |
+| User API key | Read the accounts linked to a device | Collector clients |
 
 ## 🛡️ Privacy and Data
 
-Honeygain Gatherers Orchestrator stores the HoneyGain accounts and device links that operators provide, and persists them in local JSON files.
+HoneyGain Orchestrator stores the HoneyGain accounts and device links that operators provide, and persists them in local JSON files.
 
 For the detailed description of how the application handles privacy and personal data, see the [Privacy Statement](./PRIVACY.md).
 
 | Data | Purpose | Storage | Retention | Optional |
 |------|---------|---------|-----------|----------|
-| Account e-mail address and password | Authenticate gatherers against HoneyGain | Local JSON store | Until deleted by the operator | No |
+| Account e-mail address and password | Authenticate collectors against HoneyGain | Local JSON store | Until deleted by the operator | No |
 | Device name and account link | Resolve which accounts a device must use | Local JSON store | Until deleted by the operator | No |
 | Device collecting settings | Control when and over which networks the device collects | Local JSON store | Until deleted by the operator | No |
 
@@ -149,8 +149,8 @@ For the detailed description of how the application handles privacy and personal
 ### Setup
 
 ```bash
-git clone https://github.com/hmlendea/honeygain-gatherers-orchestrator.git
-cd honeygain-gatherers-orchestrator
+git clone https://github.com/hmlendea/honeygain-orchestrator.git
+cd honeygain-orchestrator
 dotnet restore
 ```
 
@@ -163,7 +163,7 @@ dotnet build
 ### Run
 
 ```bash
-dotnet run --project HoneygainGatherersOrchestrator/HoneygainGatherersOrchestrator.csproj
+dotnet run --project HoneyGain.Orchestrator/HoneyGain.Orchestrator.csproj
 ```
 
 ### Test
@@ -199,9 +199,9 @@ The repository is released through the GitHub Release workflow, which publishes 
 
 | Workflow | Purpose | What it does |
 |----------|---------|--------------|
-| [ .NET ](https://github.com/hmlendea/honeygain-gatherers-orchestrator/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the solution on pushes and pull requests |
-| [ GitHub Release ](https://github.com/hmlendea/honeygain-gatherers-orchestrator/blob/master/.github/workflows/github-release.yml) | Release publishing | Builds self-contained archives and publishes them as release assets |
-| [ Security ](https://github.com/hmlendea/honeygain-gatherers-orchestrator/blob/master/.github/workflows/security.yml) | Security scanning | Checks for vulnerable packages and runs CodeQL analysis |
+| [ .NET ](https://github.com/hmlendea/honeygain-orchestrator/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the solution on pushes and pull requests |
+| [ GitHub Release ](https://github.com/hmlendea/honeygain-orchestrator/blob/master/.github/workflows/github-release.yml) | Release publishing | Builds self-contained archives and publishes them as release assets |
+| [ Security ](https://github.com/hmlendea/honeygain-orchestrator/blob/master/.github/workflows/security.yml) | Security scanning | Checks for vulnerable packages and runs CodeQL analysis |
 
 ## 🗂️ Project Structure
 
@@ -209,14 +209,14 @@ The repository is released through the GitHub Release workflow, which publishes 
 
 | Project | Type | Purpose |
 |---------|------|---------|
-| `HoneygainGatherersOrchestrator` | ASP.NET Core web application | REST API, services, persistence, and configuration |
-| `HoneygainGatherersOrchestrator.UnitTests` | NUnit test project | Service-level unit tests |
-| `HoneygainGatherersOrchestrator.IntegrationTests` | NUnit test project | API integration tests |
-| `HoneygainGatherersOrchestrator.ArchitectureTests` | NUnit test project | Architecture and convention tests |
+| `HoneyGain.Orchestrator` | ASP.NET Core web application | REST API, services, persistence, and configuration |
+| `HoneyGain.Orchestrator.UnitTests` | NUnit test project | Service-level unit tests |
+| `HoneyGain.Orchestrator.IntegrationTests` | NUnit test project | API integration tests |
+| `HoneyGain.Orchestrator.ArchitectureTests` | NUnit test project | Architecture and convention tests |
 
 ## 🏗️ Architecture
 
-HoneygainGatherersOrchestrator separates the HTTP contract, the application services, and the JSON-file persistence layer, with mapping extensions translating between data objects and domain models and each device record carrying its collecting settings.
+HoneyGain.Orchestrator separates the HTTP contract, the application services, and the JSON-file persistence layer, with mapping extensions translating between data objects and domain models and each device record carrying its collecting settings.
 
 See the [Architecture Documentation](./ARCHITECTURE.md) for the system context, principal components, runtime processes, ownership boundaries, dependencies, constraints, and extension points.
 
@@ -259,7 +259,7 @@ When doing so, please:
 - Revise the documentation when functionality changes
 - Properly test all modifications, including edge cases and error conditions
 - Include tests for additional or modified functionality
-- Raise a new [issue](https://github.com/hmlendea/honeygain-gatherers-orchestrator/issues) for problems or suggestions
+- Raise a new [issue](https://github.com/hmlendea/honeygain-orchestrator/issues) for problems or suggestions
 
 See the [Contributing Guidelines](./CONTRIBUTING.md) for details on how to report issues, suggest enhancements, and submit changes.
 
@@ -269,17 +269,17 @@ See the [Code of Conduct](./CODE_OF_CONDUCT.md) for the standards of conduct exp
 
 ## 🔒 Security
 
-HoneygainGatherersOrchestrator stores accounts and API keys, so the confidentiality of its configuration and stores is essential.
+HoneyGain.Orchestrator stores accounts and API keys, so the confidentiality of its configuration and stores is essential.
 
 For information on reporting security vulnerabilities, see the [Security Policy](./SECURITY.md).
 
 ## 💬 Support
 
-For support, please [open an issue](https://github.com/hmlendea/honeygain-gatherers-orchestrator/issues).
+For support, please [open an issue](https://github.com/hmlendea/honeygain-orchestrator/issues).
 
 ## 💝 Project Engagement
 
-Discovered a problem with HoneygainGatherersOrchestrator or have a suggestion for it? [Open an issue](https://github.com/hmlendea/honeygain-gatherers-orchestrator/issues)!
+Discovered a problem with HoneyGain.Orchestrator or have a suggestion for it? [Open an issue](https://github.com/hmlendea/honeygain-orchestrator/issues)!
 
 If you find this project useful, consider [funding it](https://hmlendea.go.ro/fund.html) or starring ⭐️ it on GitHub!
 
