@@ -1,4 +1,5 @@
 using HoneyGain.Orchestrator.Api.Requests;
+using HoneyGain.Orchestrator.Api.Responses;
 
 namespace HoneyGain.Orchestrator.Service
 {
@@ -12,6 +13,12 @@ namespace HoneyGain.Orchestrator.Service
         /// </summary>
         /// <param name="request">The request containing the account data.</param>
         void AddAccount(AddAccountRequest request);
+
+        /// <summary>
+        /// Gets the next account to open the pot for, selected among the accounts whose pot was not opened today.
+        /// </summary>
+        /// <returns>The next account to open the pot for.</returns>
+        GetNextPotResponse GetNextPot();
 
         /// <summary>
         /// Updates the date and time at which the pot was last opened for an account.

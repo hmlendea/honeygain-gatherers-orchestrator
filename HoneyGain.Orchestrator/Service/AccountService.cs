@@ -7,6 +7,7 @@ using NuciDAL.Repositories;
 using NuciLog.Core;
 
 using HoneyGain.Orchestrator.Api.Requests;
+using HoneyGain.Orchestrator.Api.Responses;
 using HoneyGain.Orchestrator.DataAccess.DataObjects;
 using HoneyGain.Orchestrator.Logging;
 using HoneyGain.Orchestrator.Service.Mapping;
@@ -16,6 +17,7 @@ namespace HoneyGain.Orchestrator.Service
 {
     public class AccountService(
         IFileRepository<Guid, AccountDataObject> accountRepository,
+        TimeProvider timeProvider,
         ILogger logger) : IAccountService
     {
         public void AddAccount(AddAccountRequest request)
@@ -55,6 +57,57 @@ namespace HoneyGain.Orchestrator.Service
             {
                 logger.Error(
                     MyOperation.AddAccount,
+                    OperationStatus.Failure,
+                    exception,
+                    logInfos);
+
+                throw;
+            }
+        }
+
+        public GetNextPotResponse GetNextPot()
+        {
+            IEnumerable<LogInfo> logInfos = [];
+
+            logger.Info(
+                MyOperation.GetNextPot,
+                OperationStatus.Started,
+                logInfos);
+
+            try
+            {
+                DateTime today = timeProvider.GetUtcNow().UtcDateTime.Date;
+
+                List<AccountDataObject> eligibleAccounts = accountRepository
+                    .Find(account => account.PotLastOpenedAt is null ||
+                        account.PotLastOpenedAt.Value.UtcDateTime.Date != today)
+                    .ToList();
+
+                if (eligibleAccounts.Count is 0)
+                {
+                    throw new KeyNotFoundException(
+                        "No account with an unopened pot is available.");
+                }
+
+                AccountDataObject accountDataObject = eligibleAccounts[Random.Shared.Next(eligibleAccounts.Count)];
+
+                logger.Info(
+                    MyOperation.GetNextPot,
+                    OperationStatus.Success,
+                    logInfos.Append(new(MyLogInfoKey.AccountId, accountDataObject.Id)));
+
+                return new GetNextPotResponse
+                {
+                    AccountId = accountDataObject.Id,
+                    Email = accountDataObject.Email,
+                    Password = accountDataObject.Password,
+                    PotLastOpenedAt = accountDataObject.PotLastOpenedAt
+                };
+            }
+            catch (Exception exception)
+            {
+                logger.Error(
+                    MyOperation.GetNextPot,
                     OperationStatus.Failure,
                     exception,
                     logInfos);

@@ -10,11 +10,16 @@
 
 ## Unit tests
 
-`AccountServiceTests` (3 tests):
+`AccountServiceTests` (8 tests):
 
 - `GivenANewAccount_WhenAddingAccount_ThenTheAccountIsStoredWithAServerGeneratedIdentifier`
 - `GivenAnExistingAccount_WhenUpdatingThePotLastOpenedAt_ThenTheAccountIsUpdated`
 - `GivenAMissingAccount_WhenUpdatingThePotLastOpenedAt_ThenAKeyNotFoundExceptionIsThrown`
+- `GivenAnAccountWhosePotWasNotOpenedToday_WhenGettingNextPot_ThenTheAccountIsReturned`
+- `GivenAnAccountWithANullPotLastOpenedAt_WhenGettingNextPot_ThenTheAccountIsReturned`
+- `GivenSomeAccountsOpenedToday_WhenGettingNextPot_ThenAnUnopenedAccountIsReturned`
+- `GivenAllAccountsOpenedToday_WhenGettingNextPot_ThenAKeyNotFoundExceptionIsThrown`
+- `GivenNoAccounts_WhenGettingNextPot_ThenAKeyNotFoundExceptionIsThrown`
 
 `DeviceServiceTests` (20 tests):
 
@@ -43,7 +48,7 @@ Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are 
 
 ## Integration tests
 
-`ApiTests` (22 tests), each isolates a fresh `HoneyGainOrchestratorFactory` with a temporary data directory:
+`ApiTests` (25 tests), each isolates a fresh `HoneyGainOrchestratorFactory` with a temporary data directory:
 
 - `GivenANewAccount_WhenCreatingIt_ThenTheRequestSucceeds`
 - `GivenAAccountLinkedToADevice_WhenGettingByName_ThenTheAccountsAreReturned`
@@ -66,7 +71,10 @@ Unit tests mock `IFileRepository<Guid, TDataObject>` and `ILogger`, so they are 
 - `GivenAnUnsupportedCollectingNetwork_WhenChangingTheSettings_ThenTheRequestIsRejected`
 - `GivenAnAccount_WhenUpdatingThePotLastOpenedAt_ThenTheTimestampIsReflected`
 - `GivenAMissingAccount_WhenUpdatingThePotLastOpenedAt_ThenTheRequestIsNotFound`
-- `GivenTheUserApiKey_WhenUpdatingThePotLastOpenedAt_ThenTheRequestIsRejected`
+- `GivenTheAdministratorApiKey_WhenUpdatingThePotLastOpenedAt_ThenTheRequestIsRejected`
+- `GivenAnAccountWhosePotWasNotOpenedToday_WhenGettingTheNextPot_ThenTheAccountIsReturned`
+- `GivenAllAccountsHavingTheirPotOpenedToday_WhenGettingTheNextPot_ThenTheRequestIsNotFound`
+- `GivenTheAdministratorApiKey_WhenGettingTheNextPot_ThenTheRequestIsRejected`
 
 `HoneyGainOrchestratorFactory` overrides configuration with in-memory settings (`securitySettings`, `dataStoreSettings`, `nuciLoggerSettings`) and a temporary directory, and deletes that directory on dispose. Requests carry `X-Client-ID`, `X-Request-ID`, `X-Timestamp`, and `X-Forwarded-For`.
 

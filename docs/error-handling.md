@@ -26,6 +26,7 @@ Mapping is performed by `NuciAPI.Middleware.ExceptionHandling.ExceptionHandlingM
 | `DeviceService.GetAccountByDevice` | `KeyNotFoundException` | Device name not found. |
 | `DeviceService.ChangeDeviceAccount` | `KeyNotFoundException` | Target account not found. |
 | `AccountService.UpdatePotLastOpenedAt` | `KeyNotFoundException` | Account e-mail not found. |
+| `AccountService.GetNextPot` | `KeyNotFoundException` | No account remains whose pot was not opened today. |
 
 ## Log-and-rethrow
 

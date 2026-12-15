@@ -2,22 +2,22 @@
 
 ```mermaid
 sequenceDiagram
-    participant Admin
+    participant Client
     participant Controller as AccountsController
     participant Service as AccountService
     participant AccountRepo as Account repository
 
-    Admin->>Controller: PUT /Accounts/{email}/pot-last-opened-at (admin key)
-    Controller->>Controller: ProcessRequest → authorise admin key
+    Client->>Controller: PUT /Accounts/{email}/pot-last-opened-at (user key)
+    Controller->>Controller: ProcessRequest → authorise user key
     Controller->>Service: UpdatePotLastOpenedAt(email, request)
     Service->>AccountRepo: Find(email equalsIgnoreCase)
     alt Account missing
         Service-->>Controller: KeyNotFoundException
-        Controller-->>Admin: 404 NotFound
+        Controller-->>Client: 404 NotFound
     else Account exists
         Service->>AccountRepo: Update(account → PotLastOpenedAt)
         Service->>AccountRepo: SaveChanges()
-        Controller-->>Admin: 200 OK
+        Controller-->>Client: 200 OK
     end
 ```
 

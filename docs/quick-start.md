@@ -44,7 +44,8 @@ The API listens on the ASP.NET Core default URLs and projects the endpoints:
 - `POST /Devices` (administrator API key)
 - `GET /Devices/{name}` (user API key)
 - `PUT /Devices/{name}/account` (administrator API key)
-- `PUT /Accounts/{email}/pot-last-opened-at` (administrator API key)
+- `PUT /Accounts/{email}/pot-last-opened-at` (user API key)
+- `GET /Accounts/next-pot` (user API key)
 - `GET /Devices/{name}/settings` (user API key)
 - `PUT /Devices/{name}/settings` (administrator API key)
 

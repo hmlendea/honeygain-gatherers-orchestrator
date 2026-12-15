@@ -22,6 +22,11 @@ namespace HoneyGain.Orchestrator.Logging
         public static Operation GetAccountByDevice => new MyOperation(nameof(GetAccountByDevice));
 
         /// <summary>
+        /// Operation for getting the next account to open the pot for.
+        /// </summary>
+        public static Operation GetNextPot => new MyOperation(nameof(GetNextPot));
+
+        /// <summary>
         /// Operation for changing the account linked to a device.
         /// </summary>
         public static Operation ChangeDeviceAccount => new MyOperation(nameof(ChangeDeviceAccount));

@@ -42,8 +42,11 @@ Each extension method takes a single source parameter (`this …`) and returns t
 | `UpdatePotLastOpenedAtRequest` | `Api/Requests/UpdatePotLastOpenedAtRequest.cs` | `potLastOpenedAt` | Updates the pot last-opened timestamp of an account; `null` or omitted clears it |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` | — |
 | `GetDeviceSettingsRequest` | `Api/Requests/GetDeviceSettingsRequest.cs` | `name` | — |
+| `GetNextPotRequest` | `Api/Requests/GetNextPotRequest.cs` | — | Parameterless request used for the next-pot selection |
 | `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password`, `potLastOpenedAt` | Returns linked account |
 | `GetDeviceSettingsResponse` | `Api/Responses/GetDeviceSettingsResponse.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` | Returns device settings |
+| `GetNextPotResponse` | `Api/Responses/GetNextPotResponse.cs` | `accountId`, `email`, `password`, `potLastOpenedAt` | Returns the account selected to have its pot opened next |
+| `GetNextPotResponse` | `Api/Responses/GetNextPotResponse.cs` | `accountId`, `email`, `password`, `potLastOpenedAt` | Returns the account selected to have its pot opened next |
 
 All transport types inherit NuciAPI base classes (`NuciApiRequest` / `NuciApiSuccessResponse`) and provide HMAC token support (`SignHMAC`, `HasValidHMAC`).
 
