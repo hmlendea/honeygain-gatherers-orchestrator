@@ -6,7 +6,7 @@ Serve safe, authenticated lookup of the HoneyGain account linked to a named devi
 
 ## What this repository does
 
-- Create and store HoneyGain accounts (GUID, e-mail, password) via `POST /Accounts`
+- Create and store HoneyGain accounts (GUID, e-mail, password, pot-last-opened timestamp) via `POST /Accounts`
 - Retrieve the account linked to a device name via `GET /Devices/{name}` (user API key)
 - Create a device linked to an account via `POST /Devices`
 - Change the account linked to an existing device via `PUT /Devices/{name}/account`

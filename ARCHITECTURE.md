@@ -196,7 +196,7 @@ flowchart LR
 
 | Data or Store | Owner | Representation and Storage | Lifecycle or Consistency |
 |---------------|-------|----------------------------|--------------------------|
-| `AccountDataObject` | `AccountService` | GUID identifier, e-mail, password; JSON file | Created through the API; updated in place by NuciDAL on save |
+| `AccountDataObject` | `AccountService` | GUID identifier, e-mail, password, pot-last-opened timestamp; JSON file | Created through the API; updated in place by NuciDAL on save |
 | `DeviceDataObject` | `DeviceService` | GUID identifier, name, account identifier, and a nested settings object (retry interval, collecting network, battery level limit, roaming policy, SSID blacklist); JSON file | Created or updated through the API; a device references exactly one account |
 | `DeviceSettingsDataObject` | `DeviceService` | Nested within `DeviceDataObject`; initialised with the default settings so records without settings resolve to them | Updated in place with the owning device |
 

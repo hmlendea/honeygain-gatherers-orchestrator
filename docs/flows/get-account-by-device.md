@@ -18,7 +18,7 @@ sequenceDiagram
     else Device found
         Service->>AccountRepo: Get(device.AccountId)
         Service-->>Controller: GetAccountByDeviceResponse
-        Controller-->>Client: 200 OK {deviceId,name,accountId,email,password}
+        Controller-->>Client: 200 OK {deviceId,name,accountId,email,password,potLastOpenedAt}
     end
 ```
 

@@ -21,7 +21,8 @@ namespace HoneyGain.Orchestrator.Service.Mapping
         {
             Id = dataObject.Id,
             Email = dataObject.Email,
-            Password = dataObject.Password
+            Password = dataObject.Password,
+            PotLastOpenedAt = dataObject.PotLastOpenedAt
         };
 
         /// <summary>
@@ -33,7 +34,8 @@ namespace HoneyGain.Orchestrator.Service.Mapping
         {
             Id = domainModel.Id,
             Email = domainModel.Email,
-            Password = domainModel.Password
+            Password = domainModel.Password,
+            PotLastOpenedAt = domainModel.PotLastOpenedAt
         };
 
         /// <summary>

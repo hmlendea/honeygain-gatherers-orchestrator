@@ -38,7 +38,8 @@ namespace HoneyGain.Orchestrator.Service
                 {
                     Id = accountId,
                     Email = request.Email,
-                    Password = request.Password
+                    Password = request.Password,
+                    PotLastOpenedAt = request.PotLastOpenedAt
                 };
 
                 accountRepository.Add(account.ToDataObject());

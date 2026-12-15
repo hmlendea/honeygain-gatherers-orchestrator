@@ -14,6 +14,7 @@ Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`. Endpoint-
 |-----------|------|-------------|---------|
 | Body `email` | `string` | required | `ilarion.pintilie@nucilandia.ro` |
 | Body `password` | `string` | required | `P@ssw0rd!` |
+| Body `potLastOpenedAt` | `string` (date-time offset) | optional | `2023-02-14T00:00:00Z` |
 
 Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
 
@@ -39,7 +40,7 @@ Success would normally use `NuciApiSuccessResponse.Default`; this endpoint retur
 
 ### Behaviour summary
 
-Creates an account with a server-generated GUID identifier, the supplied e-mail, and the supplied password. Clients never supply the account identifier. Writes through `JsonRepository<Guid, AccountDataObject>` and persists via `SaveChanges`. Logs `AddAccount` as started/success/failure through NuciLog with `AccountId` and `Email` structured fields (password never logged).
+Creates an account with a server-generated GUID identifier, the supplied e-mail, the supplied password, and the supplied pot-last-opened timestamp (if any). Clients never supply the account identifier. Writes through `JsonRepository<Guid, AccountDataObject>` and persists via `SaveChanges`. Logs `AddAccount` as started/success/failure through NuciLog with `AccountId` and `Email` structured fields (password never logged).
 
 ### Flow references
 

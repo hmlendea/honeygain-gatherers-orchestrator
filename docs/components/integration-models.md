@@ -4,7 +4,7 @@
 
 | Symbol | File | Fields |
 |--------|------|--------|
-| `AccountDataObject` | `DataAccess/DataObjects/AccountDataObject.cs` | `Id` (`Guid`), `Email` (`string`), `Password` (`string`) |
+| `AccountDataObject` | `DataAccess/DataObjects/AccountDataObject.cs` | `Id` (`Guid`), `Email` (`string`), `Password` (`string`), `PotLastOpenedAt` (`DateTimeOffset?`) |
 | `DeviceDataObject` | `DataAccess/DataObjects/DeviceDataObject.cs` | `Id` (`Guid`), `Name` (`string`), `AccountId` (`Guid`), `Settings` (`DeviceSettingsDataObject`) |
 | `DeviceSettingsDataObject` | `DataAccess/DataObjects/DeviceSettingsDataObject.cs` | `RetryIntervalMinutes` (`int`), `CollectingNetwork` (`string`), `BatteryLevelLimit` (`int`), `AllowCollectingOnMobileDataWhileRoaming` (`bool`), `WifiSsidBlacklist` (`List<string>`) |
 
@@ -14,7 +14,7 @@
 
 | Symbol | File | Fields |
 |--------|------|--------|
-| `Account` | `Service/Models/Account.cs` | `Id` (`Guid`), `Email` (`string`), `Password` (`string`) |
+| `Account` | `Service/Models/Account.cs` | `Id` (`Guid`), `Email` (`string`), `Password` (`string`), `PotLastOpenedAt` (`DateTimeOffset?`) |
 | `Device` | `Service/Models/Device.cs` | `Id` (`Guid`), `Name` (`string`), `AccountId` (`Guid`), `Settings` (`DeviceSettings`) |
 | `DeviceSettings` | `Service/Models/DeviceSettings.cs` | `RetryIntervalMinutes` (`int`), `CollectingNetwork` (`CollectingNetwork`), `BatteryLevelLimit` (`int`), `AllowCollectingOnMobileDataWhileRoaming` (`bool`), `WifiSsidBlacklist` (`IList<string>`) |
 | `CollectingNetwork` | `Service/Models/CollectingNetwork.cs` | Enumeration: `Wifi`, `MobileData`, `Any` |
@@ -35,13 +35,13 @@ Each extension method takes a single source parameter (`this …`) and returns t
 
 | Symbol | File | JSON keys | Notes |
 |--------|------|-----------|-------|
-| `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password` | `email`/`password` required; the identifier is generated server-side |
+| `AddAccountRequest` | `Api/Requests/AddAccountRequest.cs` | `email`, `password`, `potLastOpenedAt` | `email`/`password` required; `potLastOpenedAt` optional; the identifier is generated server-side |
 | `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email`, `settings` | `name`/`email` required; `settings` optional; the device identifier is generated server-side |
 | `DeviceSettingsRequest` | `Api/Requests/DeviceSettingsRequest.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` | Nested settings object for creation and body of the settings update; omitted values keep their stored or default values |
 | `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` | Identifies the target account by e-mail address |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` | — |
 | `GetDeviceSettingsRequest` | `Api/Requests/GetDeviceSettingsRequest.cs` | `name` | — |
-| `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password` | Returns linked account |
+| `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password`, `potLastOpenedAt` | Returns linked account |
 | `GetDeviceSettingsResponse` | `Api/Responses/GetDeviceSettingsResponse.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` | Returns device settings |
 
 All transport types inherit NuciAPI base classes (`NuciApiRequest` / `NuciApiSuccessResponse`) and provide HMAC token support (`SignHMAC`, `HasValidHMAC`).

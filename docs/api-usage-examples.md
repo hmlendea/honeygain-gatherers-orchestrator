@@ -54,6 +54,7 @@ Response:
   "name": "collector-alpha",
   "accountId": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
   "email": "ilarion.pintilie@nucilandia.ro",
-  "password": "P@ssw0rd!"
+  "password": "P@ssw0rd!",
+  "potLastOpenedAt": "2023-02-14T00:00:00Z"
 }
 ```

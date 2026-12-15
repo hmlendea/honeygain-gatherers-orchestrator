@@ -23,6 +23,9 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
 
         private static readonly string AccountPassword = "P@ssw0rd!";
 
+        private static readonly DateTimeOffset PotLastOpenedAt =
+            DateTimeOffset.Parse("2023-02-14T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+
         private Mock<IFileRepository<Guid, AccountDataObject>> accountRepositoryMock;
         private AccountService accountService;
 
@@ -44,7 +47,8 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
                 repository => repository.Add(It.Is<AccountDataObject>(account =>
                     account.Id != Guid.Empty &&
                     account.Email == AccountEmail &&
-                    account.Password == AccountPassword)),
+                    account.Password == AccountPassword &&
+                    account.PotLastOpenedAt == PotLastOpenedAt)),
                 Times.Once);
             accountRepositoryMock.Verify(
                 repository => repository.SaveChanges(),
@@ -54,7 +58,8 @@ namespace HoneyGain.Orchestrator.UnitTests.Service
         private static AddAccountRequest BuildAddAccountRequest() => new()
         {
             Email = AccountEmail,
-            Password = AccountPassword
+            Password = AccountPassword,
+            PotLastOpenedAt = PotLastOpenedAt
         };
     }
 }

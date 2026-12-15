@@ -24,6 +24,9 @@ namespace HoneyGain.Orchestrator.IntegrationTests
 
         private static string AccountPassword => "P@ssw0rd!";
 
+        private static DateTimeOffset PotLastOpenedAt =>
+            DateTimeOffset.Parse("2023-02-14T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+
         private static string OtherAccountEmail => "solaire@example.org";
 
         private static string OtherAccountPassword => "Silver56";
@@ -77,7 +80,11 @@ namespace HoneyGain.Orchestrator.IntegrationTests
         [Test]
         public async Task GivenAAccountLinkedToADevice_WhenGettingByName_ThenTheAccountsAreReturned()
         {
-            await CreateAccountAsync(AccountEmail, AccountPassword);
+            await SendAsync(
+                HttpMethod.Post,
+                "/Accounts",
+                HoneyGainOrchestratorFactory.GetAdministratorApiKey(),
+                BuildAddAccountRequest(AccountEmail, AccountPassword, PotLastOpenedAt));
             await CreateDeviceAsync(Name, AccountEmail);
 
             HttpResponseMessage response = await SendAsync(
@@ -95,6 +102,7 @@ namespace HoneyGain.Orchestrator.IntegrationTests
             Assert.That(responseBody.AccountId, Is.Not.EqualTo(Guid.Empty));
             Assert.That(responseBody.Email, Is.EqualTo(AccountEmail));
             Assert.That(responseBody.Password, Is.EqualTo(AccountPassword));
+            Assert.That(responseBody.PotLastOpenedAt, Is.EqualTo(PotLastOpenedAt));
         }
 
         [Test]
@@ -444,6 +452,16 @@ namespace HoneyGain.Orchestrator.IntegrationTests
         {
             Email = email,
             Password = password
+        };
+
+        private static AddAccountRequest BuildAddAccountRequest(
+            string email,
+            string password,
+            DateTimeOffset? potLastOpenedAt) => new()
+        {
+            Email = email,
+            Password = password,
+            PotLastOpenedAt = potLastOpenedAt
         };
 
         private static CreateDeviceRequest BuildCreateDeviceRequest(
