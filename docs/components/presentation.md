@@ -8,6 +8,7 @@
 | `POST /Devices` | `DevicesController.Post` | `CreateDevice` | Administrator key | `CreateDeviceRequest` |
 | `GET /Devices/{name}` | `DevicesController.Get` | `GetAccountByDevice` | User key | — |
 | `PUT /Devices/{name}/account` | `DevicesController.PutAccount` | `ChangeDeviceAccount` | Administrator key | `ChangeDeviceAccountRequest` |
+| `PUT /Accounts/{email}/pot-last-opened-at` | `AccountsController.PutPotLastOpenedAt` | `UpdatePotLastOpenedAt` | Administrator key | `UpdatePotLastOpenedAtRequest` |
 | `GET /Devices/{name}/settings` | `DevicesController.GetSettings` | `GetDeviceSettings` | User key | — |
 | `PUT /Devices/{name}/settings` | `DevicesController.PutSettings` | `ChangeDeviceSettings` | Administrator key | `DeviceSettingsRequest` |
 

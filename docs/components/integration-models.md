@@ -39,6 +39,7 @@ Each extension method takes a single source parameter (`this …`) and returns t
 | `CreateDeviceRequest` | `Api/Requests/CreateDeviceRequest.cs` | `name`, `email`, `settings` | `name`/`email` required; `settings` optional; the device identifier is generated server-side |
 | `DeviceSettingsRequest` | `Api/Requests/DeviceSettingsRequest.cs` | `retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist` | Nested settings object for creation and body of the settings update; omitted values keep their stored or default values |
 | `ChangeDeviceAccountRequest` | `Api/Requests/ChangeDeviceAccountRequest.cs` | `email` | Identifies the target account by e-mail address |
+| `UpdatePotLastOpenedAtRequest` | `Api/Requests/UpdatePotLastOpenedAtRequest.cs` | `potLastOpenedAt` | Updates the pot last-opened timestamp of an account; `null` or omitted clears it |
 | `GetAccountByDeviceRequest` | `Api/Requests/GetAccountByDeviceRequest.cs` | `name` | — |
 | `GetDeviceSettingsRequest` | `Api/Requests/GetDeviceSettingsRequest.cs` | `name` | — |
 | `GetAccountByDeviceResponse` | `Api/Responses/GetAccountByDeviceResponse.cs` | `deviceId`, `name`, `accountId`, `email`, `password`, `potLastOpenedAt` | Returns linked account |

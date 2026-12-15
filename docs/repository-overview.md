@@ -10,6 +10,7 @@ Serve safe, authenticated lookup of the HoneyGain account linked to a named devi
 - Retrieve the account linked to a device name via `GET /Devices/{name}` (user API key)
 - Create a device linked to an account via `POST /Devices`
 - Change the account linked to an existing device via `PUT /Devices/{name}/account`
+- Update the pot last-opened timestamp of an existing account via `PUT /Accounts/{email}/pot-last-opened-at`
 - Persist accounts and device links in local JSON files with NuciDAL
 
 ## Design constraints

@@ -45,3 +45,36 @@ Creates an account with a server-generated GUID identifier, the supplied e-mail,
 ### Flow references
 
 - [create-account.md](../flows/create-account.md)
+
+## PutPotLastOpenedAt (PUT /Accounts/{email}/pot-last-opened-at)
+
+### Authentication/authorisation
+
+Nuci API key via `NuciApiAuthorisation.ApiKey(<administratorApiKey>)`.
+
+### Request
+
+| Parameter | Type | Constraints | Example |
+|-----------|------|-------------|---------|
+| Path `email` | `string` | required | `ilarion.pintilie@nucilandia.ro` |
+| Body `potLastOpenedAt` | `string` (date-time offset) | optional; `null` or omitted clears the timestamp | `2023-02-14T00:00:00Z` |
+
+Headers: `Authorization`, `X-Client-ID`, `X-Request-ID`, `X-Timestamp`.
+
+### Response
+
+**200 OK** — pot last-opened timestamp updated.
+
+### Error scenarios
+
+| Condition | Exception | Status |
+|-----------|-----------|--------|
+| Unknown account | `KeyNotFoundException` | 404 |
+
+### Behaviour summary
+
+Case-insensitive e-mail lookup; updates the pot last-opened timestamp of an existing account only. The pot belongs to the account, so every device linked to that account observes the same value.
+
+### Flow references
+
+- [update-pot-last-opened-at.md](../flows/update-pot-last-opened-at.md)

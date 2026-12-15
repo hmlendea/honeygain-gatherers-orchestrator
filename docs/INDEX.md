@@ -76,6 +76,7 @@ The repository splits code into four projects:
 | [create-account.md](./flows/create-account.md) | Account creation flow |
 | [get-account-by-device.md](./flows/get-account-by-device.md) | Retrieve account by device name |
 | [change-device-account.md](./flows/change-device-account.md) | Device link change flow |
+| [update-pot-last-opened-at.md](./flows/update-pot-last-opened-at.md) | Pot last-opened timestamp update flow |
 | [get-device-settings.md](./flows/get-device-settings.md) | Retrieve device settings |
 | [change-device-settings.md](./flows/change-device-settings.md) | Device settings change flow |
 

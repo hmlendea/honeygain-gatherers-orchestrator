@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using NuciDAL.Repositories;
 
@@ -54,6 +55,51 @@ namespace HoneyGain.Orchestrator.Service
             {
                 logger.Error(
                     MyOperation.AddAccount,
+                    OperationStatus.Failure,
+                    exception,
+                    logInfos);
+
+                throw;
+            }
+        }
+
+        public void UpdatePotLastOpenedAt(string email, UpdatePotLastOpenedAtRequest request)
+        {
+            IEnumerable<LogInfo> logInfos =
+            [
+                new(MyLogInfoKey.Email, email)
+            ];
+
+            logger.Info(
+                MyOperation.UpdatePotLastOpenedAt,
+                OperationStatus.Started,
+                logInfos);
+
+            try
+            {
+                AccountDataObject? accountDataObject = accountRepository
+                    .Find(account => account.Email.Equals(email, StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault();
+
+                if (accountDataObject is null)
+                {
+                    throw new KeyNotFoundException($"No account with e-mail '{email}' exists.");
+                }
+
+                accountDataObject.PotLastOpenedAt = request.PotLastOpenedAt;
+
+                accountRepository.Update(accountDataObject);
+                accountRepository.SaveChanges();
+
+                logger.Info(
+                    MyOperation.UpdatePotLastOpenedAt,
+                    OperationStatus.Success,
+                    logInfos.Append(new(MyLogInfoKey.AccountId, accountDataObject.Id)));
+            }
+            catch (Exception exception)
+            {
+                logger.Error(
+                    MyOperation.UpdatePotLastOpenedAt,
                     OperationStatus.Failure,
                     exception,
                     logInfos);

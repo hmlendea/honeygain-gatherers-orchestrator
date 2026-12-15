@@ -15,6 +15,7 @@
 | Device settings are bounded | `DeviceSettings.Validate` (positive retry interval, battery limit `1`–`100`, non-blank SSID entries) | Unit tests |
 | Unspecified device settings use their defaults | `CreateDeviceRequest.Settings` is optional; `DeviceSettings` exposes the defaults | Unit/integration tests |
 | Device settings updates preserve unspecified settings | `DeviceService.ChangeDeviceSettings` (applies only the supplied values) | Unit/integration tests |
+| Pot last-opened timestamp updates affect only the named account | `AccountService.UpdatePotLastOpenedAt` (requires an existing account) | Unit/integration tests |
 | Records without settings resolve to the defaults | `DeviceSettingsDataObject` property initialisers | Data-model review |
 | Service methods are expression-bodied delegates | `ArchitectureTests.SourceFileConventionTests` | Architecture tests |
 | Nothing references `Api.*` from `Service.Mapping` | Architecture fitness tests | Architecture tests |

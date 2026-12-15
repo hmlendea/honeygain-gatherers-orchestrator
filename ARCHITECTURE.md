@@ -21,6 +21,7 @@ This document describes the current architecture of HoneyGain Orchestrator, an a
   - [Create an Account](#create-an-account)
   - [Read Accounts by Device Name](#read-accounts-by-device-name)
   - [Change the Account Linked to a Device](#change-the-account-linked-to-a-device)
+  - [Update the Pot Last-Opened Timestamp](#update-the-pot-last-opened-timestamp)
   - [Read and Change Device Settings](#read-and-change-device-settings)
 - [Cross-Cutting Concerns](#cross-cutting-concerns)
   - [Security and Privacy](#security-and-privacy)
@@ -38,7 +39,7 @@ This document describes the current architecture of HoneyGain Orchestrator, an a
 
 ## 🎯 Purpose
 
-HoneyGain Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts, together with each device's collecting settings. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, reassigning a device to a different account, and reading or changing device settings. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
+HoneyGain Orchestrator is responsible for storing HoneyGain accounts and maintaining the association between device names and those accounts, together with each device's collecting settings and each account's pot last-opened timestamp. It exposes a small HTTP API for provisioning accounts, retrieving the accounts linked to a device, reassigning a device to a different account, updating the pot last-opened timestamp, and reading or changing device settings. The document targets maintainers and operators who need to understand ownership, runtime processes, and change-sensitive contracts.
 
 ## 🌐 System Context
 
@@ -52,14 +53,14 @@ flowchart LR
     AccountStore[("accounts.json")]
     DeviceStore[("devices.json")]
 
-    Administrator -->|"POST /Accounts, PUT /Devices/{name}/account, PUT /Devices/{name}/settings"| API
+    Administrator -->|"POST /Accounts, PUT /Accounts/{email}/pot-last-opened-at, PUT /Devices/{name}/account, PUT /Devices/{name}/settings"| API
     Collector -->|"GET /Devices/{name}, GET /Devices/{name}/settings"| API
     API -->|"read/write accounts"| AccountStore
     API -->|"read/write device links and settings"| DeviceStore
 ```
 
 The principal external boundaries are:
-- **Administrator or provisioning tool:** Sends account creation, device link change, and device settings change requests authorised with the administrator API key.
+- **Administrator or provisioning tool:** Sends account creation, device link change, pot last-opened timestamp update, and device settings change requests authorised with the administrator API key.
 - **Collector client:** Sends account and device settings retrieval requests authorised with the user API key.
 - **Account store:** JSON file holding account records, owned by the API.
 - **Device store:** JSON file holding device link records and device settings, owned by the API.
@@ -110,7 +111,7 @@ The principal runtime sequence is:
 
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
-| `AccountsController` | Create accounts | `IAccountService`, `SecuritySettings` | Per request |
+| `AccountsController` | Create accounts and update pot last-opened timestamps | `IAccountService`, `SecuritySettings` | Per request |
 | `DevicesController` | Read accounts by device name and read or change device links and settings | `IDeviceService`, `SecuritySettings` | Per request |
 | `AccountService` | Enforce account uniqueness and persist accounts | `IFileRepository<Guid, AccountDataObject>`, `ILogger` | Singleton |
 | `DeviceService` | Resolve and persist device links and collecting settings | `IFileRepository<Guid, AccountDataObject>`, `IFileRepository<Guid, DeviceDataObject>`, `ILogger` | Singleton |
@@ -208,6 +209,7 @@ flowchart LR
 | `GET /Devices/{name}` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
 | `POST /Devices` | Inbound | JSON request and response | `DevicesController` | Duplicate device name or unknown account returns an error response |
 | `PUT /Devices/{name}/account` | Inbound | JSON request and response | `DevicesController` | Unknown device or account returns a not-found response |
+| `PUT /Accounts/{email}/pot-last-opened-at` | Inbound | JSON request and response | `AccountsController` | Unknown account returns a not-found response |
 | `GET /Devices/{name}/settings` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response |
 | `PUT /Devices/{name}/settings` | Inbound | JSON request and response | `DevicesController` | Unknown device returns a not-found response; invalid settings return a bad-request response |
 | NuciDAL JSON repository | Outbound | Local JSON files | `AccountService`, `DeviceService` | Repository exceptions propagate to the exception-handling middleware |
@@ -277,6 +279,26 @@ sequenceDiagram
 ```
 
 The link change updates the account of an existing device, so a device is never linked to more than one account. Devices are created separately through `POST /Devices`.
+
+### Update the Pot Last-Opened Timestamp
+
+```mermaid
+sequenceDiagram
+    participant Admin as Administrator
+    participant Controller as AccountsController
+    participant Service as AccountService
+    participant AccountRepo as Account repository
+    Admin->>Controller: PUT /Accounts/{email}/pot-last-opened-at
+    Controller->>Controller: Authorise with administrator API key
+    Controller->>Service: UpdatePotLastOpenedAt(email, request)
+    Service->>AccountRepo: Find by e-mail
+    AccountRepo-->>Service: Account or none
+    Service->>AccountRepo: Update and SaveChanges
+    Service-->>Controller: Completion
+    Controller-->>Admin: Response
+```
+
+The pot belongs to the account, so devices linked to that account observe the same timestamp. The timestamp may be cleared by supplying `null` or omitting it.
 
 ### Read and Change Device Settings
 

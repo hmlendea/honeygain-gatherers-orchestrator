@@ -36,6 +36,18 @@ curl -X PUT https://localhost:5001/Devices/collector-alpha/account \
   -d '{"email":"ilarion.pintilie@nucilandia.ro"}'
 ```
 
+## Record the pot last-opened timestamp
+
+```bash
+curl -X PUT https://localhost:5001/Accounts/ilarion.pintilie@nucilandia.ro/pot-last-opened-at \
+  -H "Authorization: $ADMIN_KEY" \
+  -H "X-Client-ID: admin-cli" \
+  -H "X-Request-ID: $(uuidgen | tr 'a-z' 'A-Z')" \
+  -H "X-Timestamp: $(date -u +%Y-%m-%dT%H:%M:%S%z)" \
+  -H "Content-Type: application/json" \
+  -d '{"potLastOpenedAt":"2023-02-14T00:00:00Z"}'
+```
+
 ## Retrieve the linked account
 
 ```bash

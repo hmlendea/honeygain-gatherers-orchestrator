@@ -40,5 +40,10 @@ namespace HoneyGain.Orchestrator.Logging
         /// Operation for changing the settings of a device.
         /// </summary>
         public static Operation ChangeDeviceSettings => new MyOperation(nameof(ChangeDeviceSettings));
+
+        /// <summary>
+        /// Operation for updating the pot last-opened timestamp of an account.
+        /// </summary>
+        public static Operation UpdatePotLastOpenedAt => new MyOperation(nameof(UpdatePotLastOpenedAt));
     }
 }
